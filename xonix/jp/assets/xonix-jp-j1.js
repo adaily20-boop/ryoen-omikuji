@@ -1,0 +1,1 @@
+!function(){var e="handheld";try{var t=localStorage.getItem("ryoen-xonix-jp-shell");"handheld"!==t&&"fullscreen"!==t||(e=t)}catch(e){}document.documentElement.setAttribute("data-shell",e)}();

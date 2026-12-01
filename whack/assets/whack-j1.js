@@ -1,0 +1,1 @@
+!function(){var e="fullscreen";try{var t=localStorage.getItem("ryoen-boy-whack-shell");"handheld"!==t&&"fullscreen"!==t||(e=t)}catch(e){}document.documentElement.setAttribute("data-shell",e)}();
