@@ -1432,14 +1432,17 @@
     cb(last.x, last.y, dist, 1, 0);
   }
 
-  const CAP_BACK = 4; /* dark tip length back from the head center; front is the stroke's own round cap */
+  /* Dark cap ~1.25 cells long along travel, only +1px each side of the stem. Visual only — collision stays on the grid. */
+  const CAP_BACK = 3;
+  const CAP_FRONT = 7; /* CAP_BACK + CAP_FRONT = 10px ≈ 1.25 * TILE */
+  const CAP_W = STEM_W + 2; /* +1px each side, +2px total */
 
   function capGeom() {
     const head = stemPoints()[0];
     const v = VEC[dir] || [0, -1];
     let pop = 0;
     if (liftT > 0) pop = Math.sin((1 - liftT / 120) * Math.PI);
-    /* 1-2px forward nudge only — no scale, so the tube never widens */
+    /* 1-2px forward nudge only — no scale-up widening */
     const nudge = pop * 2;
     return { cx: head.x + v[0] * nudge, cy: head.y + v[1] * nudge, v: v, nudge: nudge };
   }
@@ -1447,8 +1450,29 @@
     return ((x + 0.5) - cap.cx) * cap.v[0] + ((y + 0.5) - cap.cy) * cap.v[1];
   }
 
+  function addCapToMask(c, cap) {
+    /* Butt-capped shaft + a circle at the front = rounded dome, slightly wider than the stem, flush at the rim. */
+    const rad = CAP_W * 0.5;
+    const sx = cap.cx - cap.v[0] * CAP_BACK;
+    const sy = cap.cy - cap.v[1] * CAP_BACK;
+    const ex = cap.cx + cap.v[0] * (CAP_FRONT - rad);
+    const ey = cap.cy + cap.v[1] * (CAP_FRONT - rad);
+    c.strokeStyle = '#ffffff';
+    c.fillStyle = '#ffffff';
+    c.lineCap = 'butt';
+    c.lineJoin = 'round';
+    c.lineWidth = CAP_W;
+    c.beginPath();
+    c.moveTo(sx, sy);
+    c.lineTo(ex, ey);
+    c.stroke();
+    c.beginPath();
+    c.arc(ex, ey, rad, 0, Math.PI * 2);
+    c.fill();
+  }
+
   function drawStemBody() {
-    /* Constant-width tube: one rounded stroke, no extra cap ellipse. The cap is only a dark tint on the front tip. */
+    /* Continuous stem stroke + a taller, slightly wider cap dome in the same 1-bit mask. */
     if (snake.length < 1) return;
     const cap = capGeom();
     const pts = stemPoints();
@@ -1461,6 +1485,7 @@
     c.strokeStyle = '#ffffff';
     addSmoothStemPath(c, pts);
     c.stroke();
+    addCapToMask(c, cap);
     const img = c.getImageData(0, 0, W, H);
     const n = W * H;
     const mask = new Uint8Array(n);
@@ -1478,7 +1503,7 @@
         dil[y * W + x] = on;
       }
     }
-    /* fill: dark cap tip (C0/C1), pale stem C3 with a C2 band on the SE side, C2 rim at the join */
+    /* fill: tall dark cap (C0/C1), pale stem, C2 rim where cap meets stem */
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const i = y * W + x;
@@ -1557,7 +1582,7 @@
   }
 
   function drawHead() {
-    /* Cap is the dark rounded tip of the stem (same width). No face, no extra blob or highlight in play. */
+    /* Cap fill/outline already in drawStemBody. No face in play. */
   }
 
   function drawBeanAt(c, r) {
