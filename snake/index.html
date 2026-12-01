@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#1a1c16">
+<meta name="theme-color" content="#d4d2c8">
 <meta name="format-detection" content="telephone=no">
 <title>貪食X｜良緣社</title>
 <style>
@@ -22,7 +22,6 @@
     --burgundy-hi: #a8505e;
     --burgundy-lo: #6c2a36;
     --led: #ff3b2f;
-    --desk-0: #3e4434;
     --desk-1: #161811;
     --lcd0: #0f380f;
     --lcd1: #306230;
@@ -30,11 +29,16 @@
     --lcd3: #9bbc0f;
     --safe-t: env(safe-area-inset-top, 0px);
     --safe-b: env(safe-area-inset-bottom, 0px);
+    --chrome-h: 30px;
+    --thumb-h: 252px; /* 168 + 84：控制區高度的 50%，整組上移後的新預設 */
+    --ctrl-size: 1;
+    --ctrl-lift: 0px;
+    --shell-side: 6px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; height: 100%;
-    background: var(--desk-1);
+    background: var(--plastic);
     font-family: "PingFang TC", "Noto Sans TC", "Hiragino Mincho ProN", "Songti TC", serif;
     overflow: hidden;
     user-select: none;
@@ -45,260 +49,296 @@
   .desk {
     min-height: 100dvh;
     height: 100dvh;
-    padding: calc(8px + var(--safe-t)) 10px calc(8px + var(--safe-b));
+    padding: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background:
-      radial-gradient(ellipse at 50% 42%, #3a4030 0%, #1c1e16 58%, #10120e 100%);
+    align-items: stretch;
+    justify-content: stretch;
+    background: var(--plastic);
   }
   .device-wrap {
-    width: min(92vw, calc((100dvh - 28px - var(--safe-t) - var(--safe-b)) * 0.62));
-    max-width: 440px;
-    filter: drop-shadow(0 18px 28px rgba(0,0,0,.5)) drop-shadow(0 2px 0 rgba(0,0,0,.25));
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    display: flex;
   }
   .device {
     position: relative;
     width: 100%;
-    aspect-ratio: 90 / 146;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
     background:
-      linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 18%),
-      linear-gradient(165deg, var(--plastic-hi) 0%, var(--plastic) 38%, var(--plastic-mid) 72%, #b3b09f 100%);
-    border-radius: 7% 7% 8% 8% / 4.2% 4.2% 5.2% 5.2%;
+      linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 12%),
+      linear-gradient(90deg, rgba(80,70,50,.08) 0%, rgba(255,255,255,0) 8%, rgba(255,255,255,0) 92%, rgba(80,70,50,.08) 100%),
+      linear-gradient(165deg, var(--plastic-hi) 0%, var(--plastic) 38%, var(--plastic-mid) 78%, #b3b09f 100%);
+    border-radius: 0;
     box-shadow:
-      inset 0 1.5px 0 1px rgba(255,255,255,.55),
-      inset 0 -10px 18px rgba(80,70,50,.18),
-      inset 8px 0 12px rgba(255,255,255,.08),
-      inset -8px 0 12px rgba(0,0,0,.06);
+      inset 0 1px 0 1px rgba(255,255,255,.45),
+      inset 0 -10px 18px rgba(80,70,50,.14),
+      inset 10px 0 16px rgba(255,255,255,.07),
+      inset -10px 0 16px rgba(0,0,0,.05);
     overflow: hidden;
   }
   .device::before {
-    /* faint plastic grain */
     content: "";
     position: absolute; inset: 0;
-    border-radius: inherit;
     pointer-events: none;
     opacity: .07;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E");
     mix-blend-mode: multiply;
+    z-index: 1;
   }
   .device::after {
-    /* rim */
     content: "";
     position: absolute; inset: 0;
-    border-radius: inherit;
     pointer-events: none;
-    box-shadow: inset 0 0 0 1.5px rgba(80,78,70,.35);
-  }
-
-  /* ON-OFF slider, top-right */
-  .slider {
-    position: absolute;
-    top: 1.6%;
-    right: 7%;
-    width: 11%;
-    height: 2.2%;
-    background: #8a887c;
-    border-radius: 1px 1px 3px 3px;
-    box-shadow: inset 0 1px 1px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.3);
-    display: flex; align-items: center;
-    padding: 0 4%;
-    z-index: 3;
-  }
-  .slider .knob {
-    margin-left: auto;
-    width: 38%;
-    height: 78%;
-    background: linear-gradient(180deg, #f0efe8, #c2bfb3);
-    border-radius: 1px;
-    box-shadow: 0 0.5px 0 #fff, 0 1px 1px rgba(0,0,0,.3);
-  }
-  .slider-label {
-    position: absolute;
-    top: 1.5%;
-    right: 19%;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 5px;
-    letter-spacing: .12em;
-    color: var(--ink);
-    opacity: .55;
-    font-weight: 700;
-    transform: scaleY(0.9);
-  }
-
-  /* Side contrast wheel (decorative) */
-  .wheel {
-    position: absolute;
-    left: -1.4%;
-    top: 22%;
-    width: 2.6%;
-    height: 9%;
-    background: linear-gradient(90deg, #888, #ccc 40%, #999);
-    border-radius: 2px 0 0 2px;
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,.2);
-  }
-  .jack {
-    position: absolute;
-    left: -1.1%;
-    top: 14%;
-    width: 2%;
-    height: 3.2%;
-    background: #2a2a28;
-    border-radius: 1px 0 0 1px;
-  }
-
-  .bezel {
-    position: absolute;
-    top: 4.2%;
-    left: 5%;
-    right: 5%;
-    height: 57%;
-    background: linear-gradient(180deg, #2a2b26 0%, var(--bezel) 40%, #141513 100%);
-    border-radius: 5% 5% 8% 8% / 6% 6% 10% 10%;
+    /* 四角圓弧內陰影，外殼仍延伸到畫面邊緣，角落不會露出黑底 */
     box-shadow:
-      0 1px 0 rgba(255,255,255,.28),
-      0 2px 2px rgba(0,0,0,.15),
-      inset 0 1px 0 rgba(255,255,255,.08),
-      inset 0 -2px 4px rgba(0,0,0,.45);
+      inset 0 0 0 1px rgba(80,78,70,.28),
+      inset 18px 18px 22px -18px rgba(255,255,255,.35),
+      inset -18px 18px 22px -18px rgba(40,36,30,.12),
+      inset 18px -18px 22px -18px rgba(40,36,30,.1),
+      inset -18px -18px 22px -18px rgba(40,36,30,.16);
+    z-index: 2;
   }
-  .bezel-brand {
+
+  .side-jack {
     position: absolute;
-    top: 5.2%;
-    left: 0; right: 0;
-    text-align: center;
-    font-family: "Arial Narrow", "Arial", Helvetica, sans-serif;
-    font-weight: 800;
-    font-size: clamp(7px, 2.6vw, 12px);
-    letter-spacing: 0.28em;
-    color: #c8c6bb;
-    text-indent: 0.28em;
-    opacity: .88;
+    left: 0; top: 15%;
+    width: 6px; height: 22px;
+    background: linear-gradient(90deg, #1a1a18, #3a3a36);
+    border-radius: 0 3px 3px 0;
+    box-shadow: 1px 0 0 rgba(255,255,255,.25), inset 1px 0 2px rgba(0,0,0,.6);
+    z-index: 5;
   }
-  .led-block {
+  .side-wheel {
     position: absolute;
-    left: 2.4%;
-    top: 36%;
+    left: 0; top: 22%;
+    width: 8px; height: 48px;
+    border-radius: 0 5px 5px 0;
+    background: repeating-linear-gradient(180deg, #d0cdc2 0 3px, #8a877c 3px 5px);
+    box-shadow: 1px 0 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(0,0,0,.2);
+    z-index: 5;
+  }
+  .side-strap {
+    position: absolute;
+    right: 0; bottom: 18%;
+    width: 7px; height: 26px;
+    background: linear-gradient(90deg, #9e9b8e, #6a685e);
+    border-radius: 4px 0 0 4px;
+    box-shadow: -1px 0 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(0,0,0,.2);
+    z-index: 5;
+  }
+
+  .screen-col {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 12px 6px;
+    container-type: size;
+  }
+  .bezel {
+    --hdr: 24px;
+    --ftr: 13px;
+    --bx: 8px;
+    --avail-w: calc(100cqw - 24px);
+    --avail-h: calc(100cqh - 14px);
+    --lcd-h: min(
+      calc(var(--avail-h) - var(--hdr) - var(--ftr)),
+      calc((var(--avail-w) - 2 * var(--bx)) * 288 / 160)
+    );
+    --lcd-w: calc(var(--lcd-h) * 160 / 288);
+    width: calc(var(--lcd-w) + 2 * var(--bx));
+    height: calc(var(--lcd-h) + var(--hdr) + var(--ftr));
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 18%;
-    width: 9%;
+    background: linear-gradient(180deg, #2a2b26 0%, var(--bezel) 42%, #141513 100%);
+    border-radius: 14px 14px 18px 18px / 12px 12px 16px 16px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.35),
+      0 2px 3px rgba(0,0,0,.18),
+      inset 0 1px 0 rgba(255,255,255,.08),
+      inset 0 -2px 4px rgba(0,0,0,.4);
+    padding: 0 var(--bx);
+  }
+  .chrome {
+    flex: 0 0 var(--hdr);
+    height: var(--hdr);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    position: relative;
+    z-index: 4;
+    gap: 6px;
+  }
+  .chrome-left, .chrome-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 64px;
+  }
+  .chrome-right { justify-content: flex-end; }
+  .led-block {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
   }
   .led {
-    width: 38%;
-    aspect-ratio: 1;
-    min-width: 5px;
+    width: 7px; height: 7px;
     border-radius: 50%;
     background: #4a1210;
     box-shadow: inset 0 1px 1px rgba(0,0,0,.6);
   }
   .led.on {
     background: radial-gradient(circle at 40% 35%, #ff8a7a, var(--led) 55%, #a31212);
-    box-shadow:
-      0 0 4px 1px rgba(255,50,40,.85),
-      0 0 10px rgba(255,40,30,.45),
-      inset 0 1px 1px rgba(255,255,255,.5);
+    box-shadow: 0 0 4px 1px rgba(255,50,40,.85), 0 0 8px rgba(255,40,30,.4);
   }
   .led-label {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: clamp(3px, 1.15vw, 6px);
-    letter-spacing: .06em;
-    color: #8a8a80;
+    font-size: 7px;
     font-weight: 700;
-    transform: scaleY(.95);
+    letter-spacing: .08em;
+    color: #8a8a80;
+    opacity: .9;
   }
+  .chrome-brand {
+    flex: 1;
+    text-align: center;
+    font-family: "Arial Black", Arial, Helvetica, sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: #c8c6bb;
+    font-style: italic;
+    transform: skewX(-8deg);
+    opacity: .92;
+    pointer-events: none;
+  }
+  .chrome-brand small {
+    display: block;
+    font-style: normal;
+    transform: none;
+    font-family: "PingFang TC", "Noto Sans TC", sans-serif;
+    font-weight: 600;
+    font-size: 8px;
+    letter-spacing: 0.28em;
+    color: #8d8b80;
+    opacity: .9;
+    margin-top: -1px;
+  }
+  .btn-gear {
+    appearance: none;
+    border: 1px solid rgba(80,78,70,.45);
+    background: linear-gradient(180deg, #ecebe3, #c4c2b6);
+    color: var(--ink-deep);
+    font-family: "PingFang TC", "Noto Sans TC", Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 1px 0 rgba(255,255,255,.6), 0 1px 2px rgba(0,0,0,.3);
+  }
+  .btn-gear:active { transform: translateY(1px); }
+
   .lcd-well {
-    position: absolute;
-    left: 12%;
-    width: 82%;
-    top: 12%;
-    aspect-ratio: 160 / 144;
+    position: relative;
+    width: var(--lcd-w);
+    height: var(--lcd-h);
+    flex: 0 0 var(--lcd-h);
+    aspect-ratio: 160 / 288;
     background: #6a7320;
     border-radius: 2px;
     box-shadow:
       inset 0 0 0 2px #0e0f0c,
-      inset 0 3px 6px rgba(0,0,0,.55),
-      inset 0 -1px 0 rgba(255,255,255,.08);
+      inset 0 2px 5px rgba(0,0,0,.5);
     overflow: hidden;
   }
+  .lcd-shake { width: 100%; height: 100%; }
   #lcd {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 160 / 144;
+    height: 100%;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
     background: #9bbc0f;
-    cursor: inherit;
   }
   .glass {
     position: absolute; inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(165deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 28%, rgba(255,255,255,0) 48%),
-      linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 80%, rgba(0,0,0,.12) 100%);
-    border-radius: inherit;
+      linear-gradient(165deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.03) 26%, rgba(255,255,255,0) 48%),
+      linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 84%, rgba(0,0,0,.1) 100%);
   }
   .bezel-sub {
-    position: absolute;
-    bottom: 3.2%;
-    left: 12%;
-    right: 6%;
-    text-align: center;
+    flex: 0 0 var(--ftr);
+    height: var(--ftr);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-family: Arial, Helvetica, sans-serif;
     font-weight: 700;
-    font-size: clamp(4px, 1.35vw, 7px);
-    letter-spacing: 0.18em;
+    font-size: 7px;
+    letter-spacing: 0.16em;
     color: #8d8b80;
     text-transform: uppercase;
   }
 
-  .wordmark {
-    position: absolute;
-    top: 62.0%;
-    left: 0; right: 0;
-    text-align: center;
-    pointer-events: none;
+  .thumb {
+    flex: 0 0 var(--thumb-h);
+    height: var(--thumb-h);
+    position: relative;
+    z-index: 4;
+    padding-bottom: 2px;
   }
-  .wordmark svg { width: 52%; height: auto; display: inline-block; }
-  .subbrand {
-    position: absolute;
-    top: 65.6%;
-    left: 0; right: 0;
-    text-align: center;
-    font-size: clamp(7px, 2.2vw, 11px);
-    letter-spacing: 0.42em;
-    color: var(--ink);
-    text-indent: 0.42em;
-    opacity: .62;
-    font-weight: 600;
-    pointer-events: none;
-  }
-
-  .controls {
-    position: absolute;
-    top: 67.5%;
-    left: 8%;
-    right: 8%;
-    height: 16.2%;
-  }
-  /* D-pad */
-  .dpad {
+  .thumb-cluster {
     position: absolute;
     left: 4%;
-    top: 50%;
-    width: 36%;
-    aspect-ratio: 1;
-    transform: translateY(-50%);
+    right: 4%;
+    bottom: 90px; /* 原 6px + 84px，SELECT/START 不再貼底 */
+    height: 148px;
+    transform: translateY(calc(-1 * var(--ctrl-lift))) scale(var(--ctrl-size));
+    transform-origin: bottom center;
+  }
+  .controls {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 112px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .thumb[data-hand="left"] .controls { flex-direction: row-reverse; }
+  .thumb[data-hand="left"] .ab .pair { transform: translateY(-50%) rotate(26deg); }
+  .thumb[data-hand="left"] .ab .lab-b { transform: rotate(-26deg); }
+  .thumb[data-hand="left"] .ab .lab-a { transform: rotate(-26deg); }
+
+  .dpad {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    flex: 0 0 112px;
   }
   .dpad-well {
     position: absolute; inset: 0;
     border-radius: 50%;
     background: radial-gradient(circle at 50% 45%, #c9c6ba, #a8a496 70%);
-    box-shadow:
-      inset 0 2px 4px rgba(255,255,255,.35),
-      inset 0 -2px 4px rgba(0,0,0,.12);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,.35), inset 0 -2px 4px rgba(0,0,0,.12);
   }
   .dpad-plus {
     position: absolute;
@@ -346,24 +386,23 @@
   .dpad.press-left  .arm.h,
   .dpad.press-right .arm.h { background: linear-gradient(180deg, #2a2a2a, #151515); }
 
-  /* A / B */
   .ab {
-    position: absolute;
-    right: 0; top: 0; bottom: 0;
-    width: 48%;
+    position: relative;
+    width: 148px;
+    height: 112px;
+    flex: 0 0 148px;
   }
   .ab .pair {
     position: absolute;
-    right: 2%;
+    right: 0; left: 0;
     top: 50%;
-    width: 92%;
     height: 86%;
-    transform: translateY(-50%) rotate(-26deg);
+    transform: translateY(-50%) rotate(-22deg);
   }
   .ab button {
     position: absolute;
-    width: 42%;
-    aspect-ratio: 1;
+    width: 52px;
+    height: 52px;
     border: 0;
     border-radius: 50%;
     cursor: pointer;
@@ -381,32 +420,31 @@
       0 1px 1px rgba(0,0,0,.3),
       inset 0 2px 3px rgba(0,0,0,.35);
   }
-  .ab .btn-b { left: 2%; bottom: 8%; }
-  .ab .btn-a { right: 2%; top: 8%; }
+  .ab .btn-b { left: 6%; bottom: 6%; }
+  .ab .btn-a { right: 6%; top: 6%; }
   .ab .lab {
     position: absolute;
     font-family: Arial, Helvetica, sans-serif;
     font-weight: 800;
-    font-size: clamp(8px, 2.6vw, 13px);
+    font-size: 12px;
     color: var(--ink);
     letter-spacing: .04em;
     pointer-events: none;
   }
-  .ab .lab-b { left: 36%; bottom: -2%; transform: rotate(26deg); }
-  .ab .lab-a { right: -2%; top: 10%; transform: rotate(26deg); }
+  .ab .lab-b { left: 42%; bottom: -2%; transform: rotate(22deg); }
+  .ab .lab-a { right: -2%; top: 8%; transform: rotate(22deg); }
 
-  /* SELECT / START */
   .pills {
     position: absolute;
-    left: 22%;
-    top: 86.2%;
-    width: 36%;
-    height: 7%;
+    left: 50%;
+    bottom: 0;
+    width: 132px;
+    height: 28px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transform: rotate(-28deg);
-    transform-origin: center;
+    transform: translateX(-50%);
+    z-index: 3;
   }
   .pills button {
     width: 48%;
@@ -415,7 +453,6 @@
     border-radius: 999px;
     cursor: pointer;
     background: transparent;
-    box-shadow: none;
     position: relative;
   }
   .pills button::before {
@@ -423,13 +460,11 @@
     position: absolute;
     left: 8%;
     right: 8%;
-    top: 28%;
-    height: 44%;
+    top: 32%;
+    height: 38%;
     border-radius: 999px;
     background: linear-gradient(180deg, #6a685e, #3e3d38);
-    box-shadow:
-      0 1px 0 rgba(255,255,255,.25),
-      inset 0 1px 2px rgba(0,0,0,.45);
+    box-shadow: 0 1px 0 rgba(255,255,255,.25), inset 0 1px 2px rgba(0,0,0,.45);
   }
   .pills button:active::before, .pills button.held::before {
     box-shadow: inset 0 2px 3px rgba(0,0,0,.55);
@@ -437,155 +472,219 @@
   }
   .pills button span {
     position: absolute;
-    top: 118%;
+    top: 100%;
     left: 50%;
     transform: translateX(-50%);
     font-family: Arial, Helvetica, sans-serif;
     font-weight: 800;
-    font-size: clamp(5px, 1.6vw, 8px);
-    letter-spacing: .12em;
+    font-size: 7px;
+    letter-spacing: .1em;
     color: var(--ink);
     white-space: nowrap;
   }
 
-  /* Speaker grille */
+  .copyright {
+    display: none;
+  }
+
   .speaker {
     position: absolute;
-    right: 8%;
-    bottom: 2.5%;
-    width: 16%;
-    height: 7%;
-    transform: rotate(-28deg);
+    right: 10%;
+    bottom: 18px;
+    width: 92px;
+    height: 42px;
+    transform: rotate(-22deg);
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    grid-template-rows: repeat(6, 1fr);
-    gap: 14% 8%;
+    grid-template-rows: repeat(5, 1fr);
+    gap: 18% 10%;
     pointer-events: none;
+    z-index: 3;
+    opacity: .85;
   }
   .speaker i {
     display: block;
     border-radius: 40%;
     background: linear-gradient(180deg, #8a877c, #5c5a52);
-    box-shadow:
-      inset 0 1px 1px rgba(0,0,0,.45),
-      0 0.5px 0 rgba(255,255,255,.25);
+    box-shadow: inset 0 1px 1px rgba(0,0,0,.45), 0 0.5px 0 rgba(255,255,255,.25);
   }
 
-  .copyright {
+  /* settings — 8-bit LCD palette panel */
+  .settings {
     position: absolute;
-    left: 0; right: 0;
-    bottom: 0.55%;
-    text-align: center;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: clamp(3px, 1vw, 6px);
-    letter-spacing: .16em;
-    color: var(--ink);
-    opacity: .35;
-    pointer-events: none;
+    left: 50%;
+    top: 36px;
+    transform: translateX(-50%);
+    width: min(92%, 340px);
+    z-index: 30;
+    background: var(--lcd3);
+    color: var(--lcd0);
+    border: 3px solid var(--lcd0);
+    box-shadow: 3px 3px 0 var(--lcd0);
+    font-family: "Courier New", "Noto Sans Mono CJK TC", "PingFang TC", "Noto Sans TC", monospace;
+    -webkit-font-smoothing: none;
+    user-select: text;
+    -webkit-user-select: text;
+    touch-action: auto;
   }
-
-  .hint {
-    margin-top: 8px;
-    text-align: center;
-    font-family: "PingFang TC", "Noto Sans TC", sans-serif;
-    font-size: 10px;
-    letter-spacing: .16em;
-    color: #8a8e7a;
-    opacity: .7;
+  .settings[hidden] { display: none !important; }
+  .settings-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--lcd0); color: var(--lcd3);
+    font-weight: 700; letter-spacing: .1em; font-size: 12px;
+    padding: 7px 8px;
   }
-
-  @media (min-width: 700px) {
-    .hint { font-size: 12px; }
+  .settings-hd button {
+    appearance: none; border: 0; background: var(--lcd3); color: var(--lcd0);
+    font: inherit; font-weight: 700; padding: 2px 6px; cursor: pointer;
   }
+  .settings-body { padding: 10px 10px 12px; }
+  .settings-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px; font-size: 12px; font-weight: 700;
+  }
+  .settings-row label { width: 72px; flex: 0 0 72px; }
+  .settings-row input[type="range"] {
+    flex: 1; accent-color: var(--lcd0); height: 24px; touch-action: manipulation;
+  }
+  .settings-row .val { width: 40px; text-align: right; color: var(--lcd1); }
+  .hand-picks { display: flex; gap: 6px; flex: 1; }
+  .hand-picks button { flex: 1; }
+  .hand-picks button, .settings-reset {
+    appearance: none; border-radius: 0; cursor: pointer;
+    border: 2px solid var(--lcd0); background: var(--lcd2); color: var(--lcd0);
+    font: inherit; font-size: 12px; font-weight: 700; height: 30px; padding: 0 10px;
+  }
+  .hand-picks button.on, .hand-picks button[aria-pressed="true"] {
+    background: var(--lcd0); color: var(--lcd3);
+  }
+  .settings-reset { width: 100%; margin-top: 4px; background: var(--lcd0); color: var(--lcd3); }
+  .settings-note { font-size: 10px; color: var(--lcd1); margin: 0 0 8px; font-weight: 700; letter-spacing: .04em; }
 </style>
 </head>
 <body>
   <div class="desk">
     <div class="device-wrap">
       <div class="device" id="device">
-        <div class="jack" aria-hidden="true"></div>
-        <div class="wheel" aria-hidden="true"></div>
-        <div class="slider" aria-hidden="true"><div class="knob"></div></div>
-        <div class="slider-label">ON</div>
+        <div class="side-jack" aria-hidden="true"></div>
+        <div class="side-wheel" aria-hidden="true"></div>
+        <div class="side-strap" aria-hidden="true"></div>
 
+        <div class="screen-col">
         <div class="bezel">
-          <div class="bezel-brand">RYOEN</div>
-          <div class="led-block">
-            <div class="led on" id="led"></div>
-            <div class="led-label">POWER</div>
+        <header class="chrome">
+          <div class="chrome-left">
+            <div class="led-block">
+              <div class="led on" id="led"></div>
+              <div class="led-label">POWER</div>
+            </div>
           </div>
+          <div class="chrome-brand">RYOEN BOY<small>良緣社</small></div>
+          <div class="chrome-right">
+            <button type="button" class="btn-gear" id="btnSettings" aria-label="設定">設定</button>
+          </div>
+        </header>
           <div class="lcd-well">
-            <canvas id="lcd" width="160" height="144"></canvas>
+            <div class="lcd-shake" id="lcdShake">
+              <canvas id="lcd" width="160" height="288"></canvas>
+            </div>
             <div class="glass"></div>
           </div>
           <div class="bezel-sub">Portable LCD · 良緣社</div>
         </div>
-
-        <div class="wordmark">
-          <svg viewBox="0 0 560 64" xmlns="http://www.w3.org/2000/svg" aria-label="RYOEN BOY">
-            <g fill="#4f4d46" transform="skewX(-10) translate(18,0)">
-              <text x="0" y="52" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="54" letter-spacing="4">RYOEN BOY</text>
-            </g>
-          </svg>
         </div>
-        <div class="subbrand">良緣社</div>
 
-        <div class="controls">
-          <div class="dpad" id="dpad">
-            <div class="dpad-well"></div>
-            <div class="dpad-plus">
-              <div class="arm h"></div>
-              <div class="arm v"></div>
-              <div class="nub"></div>
+        <div class="thumb" id="thumb" data-hand="right">
+          <div class="thumb-cluster">
+            <div class="controls">
+              <div class="dpad" id="dpad">
+                <div class="dpad-well"></div>
+                <div class="dpad-plus">
+                  <div class="arm h"></div>
+                  <div class="arm v"></div>
+                  <div class="nub"></div>
+                </div>
+                <button class="u" type="button" data-dir="up" aria-label="上"></button>
+                <button class="d" type="button" data-dir="down" aria-label="下"></button>
+                <button class="l" type="button" data-dir="left" aria-label="左"></button>
+                <button class="r" type="button" data-dir="right" aria-label="右"></button>
+              </div>
+              <div class="ab">
+                <div class="pair">
+                  <button class="btn-b" id="btnB" type="button" aria-label="B"></button>
+                  <button class="btn-a" id="btnA" type="button" aria-label="A"></button>
+                  <span class="lab lab-b">B</span>
+                  <span class="lab lab-a">A</span>
+                </div>
+              </div>
             </div>
-            <button class="u" type="button" data-dir="up" aria-label="上"></button>
-            <button class="d" type="button" data-dir="down" aria-label="下"></button>
-            <button class="l" type="button" data-dir="left" aria-label="左"></button>
-            <button class="r" type="button" data-dir="right" aria-label="右"></button>
-          </div>
-          <div class="ab">
-            <div class="pair">
-              <button class="btn-b" id="btnB" type="button" aria-label="B"></button>
-              <button class="btn-a" id="btnA" type="button" aria-label="A"></button>
-              <span class="lab lab-b">B</span>
-              <span class="lab lab-a">A</span>
+            <div class="pills">
+              <button type="button" id="btnSelect" aria-label="SELECT"><span>SELECT</span></button>
+              <button type="button" id="btnStart" aria-label="START"><span>START</span></button>
             </div>
           </div>
+          <div class="speaker" id="speaker" aria-hidden="true"></div>
         </div>
 
-        <div class="pills">
-          <button type="button" id="btnSelect" aria-label="SELECT"><span>SELECT</span></button>
-          <button type="button" id="btnStart" aria-label="START"><span>START</span></button>
+        <div class="settings" id="settings" hidden>
+          <div class="settings-hd">
+            <b>設定</b>
+            <button type="button" id="setClose" aria-label="關閉">X</button>
+          </div>
+          <div class="settings-body">
+            <p class="settings-note">自訂操作，會存在這支手機。右手：方向鍵在左；左手：方向鍵在右。</p>
+            <div class="settings-row">
+              <label for="setSize">按鈕大小</label>
+              <input id="setSize" type="range" min="70" max="140" step="5" value="100">
+              <span class="val" id="setSizeVal">100%</span>
+            </div>
+            <div class="settings-row">
+              <label for="setLift">上下位置</label>
+              <input id="setLift" type="range" min="-16" max="80" step="2" value="0">
+              <span class="val" id="setLiftVal">+0</span>
+            </div>
+            <div class="settings-row">
+              <label>左右手</label>
+              <div class="hand-picks">
+                <button type="button" data-hand-pick="right">右手</button>
+                <button type="button" data-hand-pick="left">左手</button>
+              </div>
+            </div>
+            <button type="button" class="settings-reset" id="setReset">恢復預設</button>
+          </div>
         </div>
-
-        <div class="speaker" id="speaker" aria-hidden="true"></div>
-        <div class="copyright">© 良緣社  ·  RYOEN BOY</div>
       </div>
     </div>
-    <p class="hint">方向鍵／WASD　畫面滑動　START 暫停　SELECT 聲音</p>
   </div>
 
+<script src="../../leaderboard/leaderboard.js"></script>
 <script>
 (function () {
   'use strict';
 
-  const W = 160, H = 144;
-  const COLS = 18, ROWS = 14, TILE = 8;
+  const W = 160, H = 288;
+  const COLS = 18, ROWS = 32, TILE = 8;
   const OX = 8, OY = 24;
   const C0 = '#0f380f', C1 = '#306230', C2 = '#8bac0f', C3 = '#9bbc0f';
   const PAL = { '.': null, '#': C0, D: C1, M: C2, L: C3 };
   const STORE_HI = 'ryoen-boy-eryngii-hi';
   const STORE_MUTE = 'ryoen-boy-eryngii-mute';
+  const STORE_CTRL = 'ryoen-boy-eryngii-ctrl';
 
   const canvas = document.getElementById('lcd');
   const lcdWell = document.querySelector('.lcd-well');
+  const lcdShake = document.getElementById('lcdShake') || lcdWell;
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
+  canvas.width = W;
+  canvas.height = H;
 
   const dpadEl = document.getElementById('dpad');
+  const thumbEl = document.getElementById('thumb');
+  const settingsEl = document.getElementById('settings');
   const speakerEl = document.getElementById('speaker');
-  for (let i = 0; i < 48; i++) {
-    speakerEl.appendChild(document.createElement('i'));
+  if (speakerEl) {
+    for (let i = 0; i < 40; i++) speakerEl.appendChild(document.createElement('i'));
   }
 
   /* ---------------- sprites ( . trans  # ink  D cap  M mid  L pale ) ---------------- */
@@ -1215,6 +1314,7 @@
     placeFood();
   }
   function startGame() {
+    if (window.RyoenLB && window.RyoenLB.isOpen()) window.RyoenLB.close();
     resetPlay();
     mode = 'play';
     lastTs = performance.now();
@@ -1231,6 +1331,7 @@
       try { localStorage.setItem(STORE_HI, String(hi)); } catch (e) {}
     }
     sfx('over');
+    if (window.RyoenLB) window.RyoenLB.open({ score: score });
   }
   function setDir(d) {
     if (!VEC[d]) return;
@@ -1241,18 +1342,24 @@
   function pressStart() {
     ensureAudio();
     maybeBoot();
+    if (isSettingsOpen()) return;
+    if (window.RyoenLB && window.RyoenLB.isOpen()) { window.RyoenLB.handleStart(); return; }
     if (mode === 'title' || mode === 'over') startGame();
     else if (mode === 'play' || mode === 'pause') togglePause();
   }
   function pressA() {
     ensureAudio();
     maybeBoot();
+    if (isSettingsOpen()) { closeSettings(); return; }
+    if (window.RyoenLB && window.RyoenLB.isOpen()) { window.RyoenLB.handleStart(); return; }
     if (mode === 'title' || mode === 'over') startGame();
     else if (mode === 'pause') togglePause();
   }
   function pressB() {
     ensureAudio();
     maybeBoot();
+    if (isSettingsOpen()) { closeSettings(); return; }
+    if (window.RyoenLB && window.RyoenLB.isOpen()) { window.RyoenLB.close(); return; }
     /* B also confirms on menus, acts as mute shortcut? keep as confirm / nothing in play */
     if (mode === 'title' || mode === 'over') startGame();
   }
@@ -1622,29 +1729,35 @@
     drawPanelBg();
     const map = mascotMap();
     const mx = (W - map[0].length) >> 1;
-    drawSprite(map, mx, 3);
-    fill(74, 36, 12, 1, C1);
+    const my = 40;
+    drawSprite(map, mx, my);
+    fill(mx + 10, my + 33, 12, 1, C1);
     /* 貪食X — font-raster 1-bit at screen 1x (~28px) */
     const g = ensureLogo();
-    drawLogoTanShokuX((W - g.w) >> 1, 44);
+    drawLogoTanShokuX((W - g.w) >> 1, my + map.length + 10);
     if (((blinkT / 400) | 0) % 2 === 0) {
-      drawTextCenter('PRESS START', 100, C0, 1);
+      drawTextCenter('PRESS START', 168, C0, 1);
     }
     const hiStr = 'HI ' + pad3(hi);
-    drawTextCenter(hiStr, 128, C1, 1);
+    drawTextCenter(hiStr, H - 36, C1, 1);
   }
 
   function drawOver() {
     drawPanelBg();
-    drawTextCenter('GAME OVER', 2, C0, 1);
+    drawTextCenter('GAME OVER', 16, C0, 1);
     const map = mascotMap();
     const mx = (W - map[0].length) >> 1;
-    drawSprite(map, mx, 14);
-    fill(74, 47, 12, 1, C1);
-    drawTextCenter('OH WELL.', 54, C0, 1);
-    drawTextCenter('SC ' + pad3(score) + '  HI ' + pad3(hi), 74, C1, 1);
-    if (((blinkT / 400) | 0) % 2 === 0) {
-      drawTextCenter('PRESS START', 108, C0, 1);
+    const my = 36;
+    drawSprite(map, mx, my);
+    fill(mx + 10, my + 33, 12, 1, C1);
+    drawTextCenter('OH WELL.', my + map.length + 8, C0, 1);
+    drawTextCenter('SC ' + pad3(score) + '  HI ' + pad3(hi), my + map.length + 24, C1, 1);
+    if (!window.RyoenLB || !window.RyoenLB.isOpen()) {
+      if (((blinkT / 400) | 0) % 2 === 0) {
+        drawTextCenter('PRESS START', my + map.length + 52, C0, 1);
+      }
+    } else {
+      drawTextCenter('RANKING', my + map.length + 52, C1, 1);
     }
   }
 
@@ -1659,13 +1772,13 @@
     drawHead();
     drawBubbleOverHead();
     if (showPause) {
-      /* darken band */
-      fill(24, 64, 112, 24, C3);
-      fill(24, 64, 112, 1, C0);
-      fill(24, 87, 112, 1, C0);
-      fill(24, 64, 1, 24, C0);
-      fill(135, 64, 1, 24, C0);
-      drawTextCenter('PAUSE', 70, C0, 1);
+      const by = ((H - 24) >> 1);
+      fill(24, by, 112, 24, C3);
+      fill(24, by, 112, 1, C0);
+      fill(24, by + 23, 112, 1, C0);
+      fill(24, by, 1, 24, C0);
+      fill(135, by, 1, 24, C0);
+      drawTextCenter('PAUSE', by + 8, C0, 1);
     }
   }
 
@@ -1689,9 +1802,9 @@
       const mag = 3 * (shakeT / 180);
       const ox = (Math.random() * 2 - 1) * mag;
       const oy = (Math.random() * 2 - 1) * mag;
-      lcdWell.style.transform = 'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px)';
-    } else if (lcdWell.style.transform) {
-      lcdWell.style.transform = '';
+      lcdShake.style.transform = 'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px)';
+    } else if (lcdShake.style.transform) {
+      lcdShake.style.transform = '';
     }
     if (mode === 'play' && !freeze) {
       acc += dt;
@@ -1741,6 +1854,12 @@
     w:'up', W:'up', s:'down', S:'down', a:'left', A:'left', d:'right', D:'right'
   };
   window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && isSettingsOpen()) {
+      e.preventDefault();
+      closeSettings();
+      return;
+    }
+    if (isSettingsOpen()) return;
     const d = KEY_DIR[e.key];
     if (d) {
       e.preventDefault();
@@ -1789,6 +1908,134 @@
     if (document.hidden && mode === 'play') togglePause();
   });
 
+  /* ---------------- control settings ---------------- */
+  const CTRL_VER = 2;
+  const CTRL_DEFAULT = { size: 100, lift: 0, hand: 'right' };
+  let ctrl = (function () {
+    const c = { size: CTRL_DEFAULT.size, lift: CTRL_DEFAULT.lift, hand: CTRL_DEFAULT.hand };
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE_CTRL) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (raw.size >= 70 && raw.size <= 140) c.size = raw.size | 0;
+        if (raw.hand === 'left' || raw.hand === 'right') c.hand = raw.hand;
+        /* v1 沒有 ver：上下位置回到新預設 +0，按鈕大小與左右手保留 */
+        if ((raw.ver | 0) >= CTRL_VER) {
+          if (raw.lift >= -16 && raw.lift <= 80) c.lift = raw.lift | 0;
+        } else {
+          c.lift = CTRL_DEFAULT.lift;
+        }
+      }
+    } catch (e) {}
+    return c;
+  })();
+  let settingsWasPlaying = false;
+
+  function applyCtrl(next) {
+    if (next) {
+      ctrl.size = next.size;
+      ctrl.lift = next.lift;
+      ctrl.hand = next.hand;
+    }
+    const device = document.getElementById('device');
+    device.style.setProperty('--ctrl-size', String(ctrl.size / 100));
+    device.style.setProperty('--ctrl-lift', ctrl.lift + 'px');
+    thumbEl.setAttribute('data-hand', ctrl.hand);
+    try {
+      localStorage.setItem(STORE_CTRL, JSON.stringify({ size: ctrl.size, lift: ctrl.lift, hand: ctrl.hand, ver: CTRL_VER }));
+    } catch (e) {}
+    const sizeIn = document.getElementById('setSize');
+    const liftIn = document.getElementById('setLift');
+    const sizeVal = document.getElementById('setSizeVal');
+    const liftVal = document.getElementById('setLiftVal');
+    if (sizeIn) sizeIn.value = String(ctrl.size);
+    if (liftIn) liftIn.value = String(ctrl.lift);
+    if (sizeVal) sizeVal.textContent = ctrl.size + '%';
+    if (liftVal) liftVal.textContent = (ctrl.lift >= 0 ? '+' : '') + ctrl.lift;
+    document.querySelectorAll('[data-hand-pick]').forEach(function (btn) {
+      btn.classList.toggle('on', btn.getAttribute('data-hand-pick') === ctrl.hand);
+    });
+  }
+  function isSettingsOpen() {
+    return settingsEl && !settingsEl.hidden;
+  }
+  function openSettings() {
+    if (!settingsEl) return;
+    if (isSettingsOpen()) return;
+    if (mode === 'play') { settingsWasPlaying = true; togglePause(); }
+    else settingsWasPlaying = false;
+    applyCtrl();
+    settingsEl.hidden = false;
+  }
+  function closeSettings() {
+    if (!isSettingsOpen()) return;
+    settingsEl.hidden = true;
+    if (settingsWasPlaying && mode === 'pause') togglePause();
+    settingsWasPlaying = false;
+  }
+  function toggleSettings() {
+    if (isSettingsOpen()) closeSettings();
+    else openSettings();
+  }
+  applyCtrl();
+  document.getElementById('btnSettings').addEventListener('click', function (e) {
+    e.preventDefault();
+    ensureAudio(); maybeBoot();
+    sfx('click');
+    toggleSettings();
+  });
+  document.getElementById('setSize').addEventListener('input', function () {
+    ctrl.size = parseInt(this.value, 10);
+    applyCtrl();
+  });
+  document.getElementById('setLift').addEventListener('input', function () {
+    ctrl.lift = parseInt(this.value, 10);
+    applyCtrl();
+  });
+  document.querySelectorAll('[data-hand-pick]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      ctrl.hand = btn.getAttribute('data-hand-pick');
+      sfx('click');
+      applyCtrl();
+    });
+  });
+  document.getElementById('setReset').addEventListener('click', function () {
+    ctrl = { size: CTRL_DEFAULT.size, lift: CTRL_DEFAULT.lift, hand: CTRL_DEFAULT.hand };
+    sfx('click');
+    applyCtrl();
+  });
+  document.getElementById('setClose').addEventListener('click', function (e) {
+    e.preventDefault();
+    sfx('click');
+    closeSettings();
+  });
+  settingsEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  settingsEl.addEventListener('keydown', function (e) { e.stopPropagation(); });
+
+  /* ---------------- leaderboard ---------------- */
+  /* 上線時：backend 改 'apps-script'，endpoint 貼 Apps Script 網頁應用程式網址。
+     GitHub Pages 路徑改為 <script src="../leaderboard/leaderboard.js"> 並上傳 /leaderboard/。 */
+  window.RYOEN_LEADERBOARD = {
+    backend: 'mock',
+    endpoint: '',
+    gameId: 'snake',
+    maxScore: 999,
+    title: '貪食X 排行榜',
+    palette: 'ryoen-boy'
+  };
+  var LB_CFG = window.RYOEN_LEADERBOARD;
+  window.RyoenLB = (window.RyoenLeaderboard && window.RyoenLeaderboard.mount)
+    ? window.RyoenLeaderboard.mount({
+        gameId: LB_CFG.gameId,
+        backend: LB_CFG.backend,
+        endpoint: LB_CFG.endpoint,
+        maxScore: LB_CFG.maxScore,
+        title: LB_CFG.title,
+        palette: LB_CFG.palette,
+        mount: document.querySelector('.desk'),
+        onReplay: function () { startGame(); }
+      })
+    : null;
+
   /* ---------------- debug ---------------- */
   window.__RYOEN_DEBUG = {
     getMode: function () { return mode; },
@@ -1801,14 +2048,14 @@
     loadDemo: function () {
       resetPlay();
       snake = [
-        {c:11,r:4},{c:11,r:5},{c:11,r:6},{c:10,r:6},{c:9,r:6},
-        {c:8,r:6},{c:7,r:6},{c:6,r:6},{c:6,r:7},{c:6,r:8},
-        {c:6,r:9},{c:6,r:10},{c:7,r:10},{c:8,r:10},{c:9,r:10},
-        {c:10,r:10},{c:11,r:10},{c:12,r:10},{c:13,r:10},{c:13,r:11},
-        {c:13,r:12},{c:12,r:12},{c:11,r:12}
+        {c:11,r:13},{c:11,r:14},{c:11,r:15},{c:10,r:15},{c:9,r:15},
+        {c:8,r:15},{c:7,r:15},{c:6,r:15},{c:6,r:16},{c:6,r:17},
+        {c:6,r:18},{c:6,r:19},{c:7,r:19},{c:8,r:19},{c:9,r:19},
+        {c:10,r:19},{c:11,r:19},{c:12,r:19},{c:13,r:19},{c:13,r:20},
+        {c:13,r:21},{c:12,r:21},{c:11,r:21}
       ];
       dir = 'up'; nextDir = 'up';
-      food = { c:15, r:6 };
+      food = { c:15, r:15 };
       score = 11; hi = Math.max(hi, 11);
       bubbleT = 100000;
       liftT = 0;
@@ -1818,10 +2065,14 @@
       render();
     },
     setBlink: function (t) { blinkT = t; render(); },
-    showTitle: function () { mode = 'title'; freeze = true; render(); },
-    showOver: function () {
-      score = 7; hi = Math.max(hi, 7);
+    showTitle: function () { closeSettings(); if (window.RyoenLB && window.RyoenLB.isOpen()) window.RyoenLB.close(); mode = 'title'; freeze = true; render(); },
+    showSettings: function () { openSettings(); },
+    closeSettings: closeSettings,
+    getCtrl: function () { return { size: ctrl.size, lift: ctrl.lift, hand: ctrl.hand }; },
+    showOver: function (n) {
+      score = (n == null ? 7 : n); hi = Math.max(hi, score);
       mode = 'over'; render();
+      if (window.RyoenLB) window.RyoenLB.open({ score: score });
     }
   };
 
