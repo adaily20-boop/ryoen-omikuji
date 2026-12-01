@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>(function(){var k='ryoen-boy-whack-shell',d='fullscreen';try{var v=localStorage.getItem(k);if(v==='handheld'||v==='fullscreen')d=v;}catch(e){}document.documentElement.setAttribute('data-shell',d);})();</script>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#d4d2c8">
+<meta name="format-detection" content="telephone=no">
+<title>打松茸｜良緣社</title>
+<style>
+  :root {
+    --plastic: #d4d2c8;
+    --plastic-hi: #ecebe3;
+    --plastic-mid: #c4c2b6;
+    --ink: #5c5a52;
+    --ink-deep: #3f3d38;
+    --bezel: #1c1d1a;
+    --led: #ff3b2f;
+    --lcd0: #0f380f;
+    --lcd1: #306230;
+    --lcd2: #8bac0f;
+    --lcd3: #9bbc0f;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --foot-h: 88px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--plastic);
+    font-family: "PingFang TC", "Noto Sans TC", sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+  }
+  .desk {
+    min-height: 100dvh; height: 100dvh; padding: 0;
+    display: flex; flex-direction: column;
+    background: var(--plastic);
+  }
+  .device-wrap { width: 100%; flex: 1; min-height: 0; display: flex; }
+  .device {
+    position: relative; width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 12%),
+      linear-gradient(90deg, rgba(80,70,50,.08) 0%, rgba(255,255,255,0) 8%, rgba(255,255,255,0) 92%, rgba(80,70,50,.08) 100%),
+      linear-gradient(165deg, var(--plastic-hi) 0%, var(--plastic) 38%, var(--plastic-mid) 78%, #b3b09f 100%);
+    overflow: hidden;
+  }
+  .device::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+  .device::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    box-shadow:
+      inset 0 0 0 1px rgba(80,78,70,.28),
+      inset 18px 18px 22px -18px rgba(255,255,255,.35),
+      inset -18px 18px 22px -18px rgba(40,36,30,.12),
+      inset 18px -18px 22px -18px rgba(40,36,30,.1),
+      inset -18px -18px 22px -18px rgba(40,36,30,.16);
+  }
+  .side-jack {
+    position: absolute; left: 0; top: 15%; width: 6px; height: 22px; z-index: 5;
+    background: linear-gradient(90deg, #1a1a18, #3a3a36);
+    border-radius: 0 3px 3px 0;
+    box-shadow: 1px 0 0 rgba(255,255,255,.25), inset 1px 0 2px rgba(0,0,0,.6);
+  }
+  .side-wheel {
+    position: absolute; left: 0; top: 22%; width: 8px; height: 48px; z-index: 5;
+    border-radius: 0 5px 5px 0;
+    background: repeating-linear-gradient(180deg, #d0cdc2 0 3px, #8a877c 3px 5px);
+    box-shadow: 1px 0 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(0,0,0,.2);
+  }
+  .side-strap {
+    position: absolute; right: 0; bottom: 22%; width: 7px; height: 26px; z-index: 5;
+    background: linear-gradient(90deg, #9e9b8e, #6a685e);
+    border-radius: 4px 0 0 4px;
+    box-shadow: -1px 0 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(0,0,0,.2);
+  }
+  .screen-col {
+    flex: 1 1 auto; min-height: 0; position: relative; z-index: 3;
+    display: flex; justify-content: center; align-items: center;
+    padding: 8px 12px 4px;
+    container-type: size;
+  }
+  .bezel {
+    --hdr: 24px; --ftr: 13px; --bx: 8px;
+    --avail-w: calc(100cqw - 24px);
+    --avail-h: calc(100cqh - 12px);
+    --lcd-h: min(calc(var(--avail-h) - var(--hdr) - var(--ftr)), calc((var(--avail-w) - 2 * var(--bx)) * 288 / 160));
+    --lcd-w: calc(var(--lcd-h) * 160 / 288);
+    width: calc(var(--lcd-w) + 2 * var(--bx));
+    height: calc(var(--lcd-h) + var(--hdr) + var(--ftr));
+    max-width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    background: linear-gradient(180deg, #2a2b26 0%, var(--bezel) 42%, #141513 100%);
+    border-radius: 14px 14px 18px 18px / 12px 12px 16px 16px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.35), 0 2px 3px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08), inset 0 -2px 4px rgba(0,0,0,.4);
+    padding: 0 var(--bx);
+  }
+  .chrome {
+    flex: 0 0 var(--hdr); height: var(--hdr); width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2px; gap: 6px; z-index: 4;
+  }
+  .chrome-left, .chrome-right { display: flex; align-items: center; gap: 5px; min-width: 64px; }
+  .chrome-right { justify-content: flex-end; }
+  .led-block { display: flex; align-items: center; gap: 4px; }
+  .led { width: 7px; height: 7px; border-radius: 50%; background: #4a1210; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); }
+  .led.on {
+    background: radial-gradient(circle at 40% 35%, #ff8a7a, var(--led) 55%, #a31212);
+    box-shadow: 0 0 4px 1px rgba(255,50,40,.85);
+  }
+  .led-label { font-family: Arial, sans-serif; font-size: 7px; font-weight: 700; letter-spacing: .08em; color: #8a8a80; }
+  .chrome-brand {
+    flex: 1; text-align: center;
+    font-family: "Arial Black", Arial, sans-serif; font-weight: 900; font-size: 11px;
+    letter-spacing: .18em; color: #c8c6bb; font-style: italic; transform: skewX(-8deg); pointer-events: none;
+  }
+  .chrome-brand small {
+    display: block; font-style: normal; transform: none;
+    font-family: "PingFang TC", "Noto Sans TC", sans-serif; font-weight: 600;
+    font-size: 8px; letter-spacing: .28em; color: #8d8b80; margin-top: -1px;
+  }
+  .btn-gear, .btn-pause {
+    appearance: none; border: 1px solid rgba(80,78,70,.45);
+    background: linear-gradient(180deg, #ecebe3, #c4c2b6);
+    color: var(--ink-deep);
+    font-family: "PingFang TC", "Noto Sans TC", Arial, sans-serif;
+    font-size: 10px; font-weight: 700; letter-spacing: .08em;
+    height: 20px; padding: 0 7px; border-radius: 4px; cursor: pointer;
+    box-shadow: 0 1px 0 rgba(255,255,255,.6), 0 1px 2px rgba(0,0,0,.3);
+  }
+  .btn-gear:active, .btn-pause:active { transform: translateY(1px); }
+  .btn-pause[hidden] { display: none !important; }
+  .lcd-well {
+    position: relative;
+    width: var(--lcd-w); height: var(--lcd-h); flex: 0 0 var(--lcd-h);
+    aspect-ratio: 160 / 288; background: #6a7320; border-radius: 2px;
+    box-shadow: inset 0 0 0 2px #0e0f0c, inset 0 2px 5px rgba(0,0,0,.5);
+    overflow: hidden;
+  }
+  .lcd-shake { width: 100%; height: 100%; position: relative; }
+  #lcd { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; background: #9bbc0f; }
+  .glass {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(165deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.03) 26%, rgba(255,255,255,0) 48%),
+      linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 84%, rgba(0,0,0,.1) 100%);
+  }
+  .lcd-ui {
+    position: absolute; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding: 0 8% 8%;
+  }
+  .lcd-ui button { pointer-events: auto; }
+  .btn-start {
+    appearance: none; pointer-events: auto;
+    border: 3px solid var(--lcd0); background: var(--lcd0); color: var(--lcd3);
+    font-family: "Courier New", "Noto Sans Mono CJK TC", "PingFang TC", monospace;
+    font-weight: 700; letter-spacing: .12em; font-size: 14px;
+    height: 36px; padding: 0 18px; cursor: pointer;
+    box-shadow: 3px 3px 0 var(--lcd0);
+  }
+  .btn-start[hidden] { display: none !important; }
+  .bezel-sub {
+    flex: 0 0 var(--ftr); height: var(--ftr); width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: Arial, sans-serif; font-weight: 700; font-size: 7px;
+    letter-spacing: .16em; color: #8d8b80; text-transform: uppercase;
+  }
+  .foot {
+    flex: 0 0 var(--foot-h); height: var(--foot-h); position: relative; z-index: 4;
+  }
+  .speaker {
+    position: absolute; left: 50%; bottom: 22px;
+    width: 120px; height: 44px; transform: translateX(-50%) rotate(-16deg);
+    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr);
+    gap: 18% 10%; pointer-events: none; opacity: .85;
+  }
+  .speaker i {
+    display: block; border-radius: 40%;
+    background: linear-gradient(180deg, #8a877c, #5c5a52);
+    box-shadow: inset 0 1px 1px rgba(0,0,0,.45), 0 0.5px 0 rgba(255,255,255,.25);
+  }
+  .foot-mark {
+    position: absolute; left: 0; right: 0; bottom: 8px; text-align: center;
+    font-family: Arial, sans-serif; font-size: 8px; letter-spacing: .2em;
+    color: var(--ink); opacity: .4; pointer-events: none;
+  }
+  .panel {
+    position: absolute; left: 50%; top: 40px; transform: translateX(-50%);
+    width: min(92%, 340px); z-index: 30;
+    background: var(--lcd3); color: var(--lcd0);
+    border: 3px solid var(--lcd0); box-shadow: 3px 3px 0 var(--lcd0);
+    font-family: "Courier New", "Noto Sans Mono CJK TC", "PingFang TC", monospace;
+    -webkit-font-smoothing: none; user-select: text; -webkit-user-select: text; touch-action: manipulation;
+  }
+  .panel[hidden] { display: none !important; }
+  .panel-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--lcd0); color: var(--lcd3);
+    font-weight: 700; letter-spacing: .1em; font-size: 12px; padding: 7px 8px;
+  }
+  .panel-hd button {
+    appearance: none; border: 0; background: var(--lcd3); color: var(--lcd0);
+    font: inherit; font-weight: 700; padding: 2px 6px; cursor: pointer;
+  }
+  .panel-body { padding: 10px 10px 12px; font-size: 12px; font-weight: 700; }
+  .panel-body p { margin: 0 0 10px; color: var(--lcd1); }
+  .panel-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .tog, .panel-body button.act, .lv-grid button {
+    appearance: none; border-radius: 0; cursor: pointer;
+    border: 2px solid var(--lcd0); background: var(--lcd2); color: var(--lcd0);
+    font: inherit; font-size: 12px; font-weight: 700; height: 30px; padding: 0 10px;
+  }
+  .tog.on, .lv-grid button.on { background: var(--lcd0); color: var(--lcd3); }
+  .lv-grid button[disabled] { opacity: .35; cursor: default; }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .acts button, .panel-body button.act { flex: 1; min-width: 88px; background: var(--lcd0); color: var(--lcd3); }
+  .lv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .lv-grid button { height: 36px; text-align: left; }
+
+  .panel { top: 72px; }
+  .device .ryoen-lb {
+    position: absolute !important;
+    left: 50%;
+    top: 56px;
+    bottom: auto !important;
+    transform: translateX(-50%);
+    width: min(92%, 340px);
+    margin: 0 !important;
+    z-index: 40;
+    height: auto !important;
+    max-height: min(78%, 640px);
+    overflow: auto;
+  }
+  .device .ryoen-lb-table { max-height: 280px !important; }
+
+
+.mode-fab {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  right: 4px;
+  z-index: 80;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mode-fab-face {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mode-fab-bg, #ecebe3);
+  color: var(--mode-fab-ink, #3f3d38);
+  box-shadow: 0 0 0 1.5px var(--mode-fab-ink, #3f3d38), 0 1px 2px rgba(0,0,0,.25);
+}
+.mode-fab svg { display: block; }
+html[data-shell="fullscreen"] .mode-fab .ico-handheld { display: none; }
+html:not([data-shell="fullscreen"]) .mode-fab .ico-fullscreen { display: none; }
+.ryoen-lb { touch-action: manipulation !important; }
+  .mode-fab { --mode-fab-bg: #ecebe3; --mode-fab-ink: #3f3d38; }
+  html[data-shell="fullscreen"] .mode-fab { --mode-fab-bg: #9bbc0f; --mode-fab-ink: #0f380f; }
+  html[data-shell="fullscreen"] body,
+  html[data-shell="fullscreen"] .desk { background: var(--bezel); }
+  html[data-shell="fullscreen"] .device { background: var(--bezel); box-shadow: none; }
+  html[data-shell="fullscreen"] .device::before,
+  html[data-shell="fullscreen"] .device::after,
+  html[data-shell="fullscreen"] .side-jack,
+  html[data-shell="fullscreen"] .side-wheel,
+  html[data-shell="fullscreen"] .side-strap,
+  html[data-shell="fullscreen"] .foot,
+  html[data-shell="fullscreen"] .bezel-sub { display: none !important; }
+  html[data-shell="fullscreen"] .screen-col { padding: 0; }
+  html[data-shell="fullscreen"] .bezel {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    border-radius: 0;
+    background: var(--bezel);
+    box-shadow: none;
+    padding: 0;
+    justify-content: center;
+    --hdr: 0px;
+    --ftr: 0px;
+    --bx: 0px;
+    --avail-w: 100cqw;
+    --avail-h: 100cqh;
+    --lcd-h: min(100cqh, calc(100cqw * 288 / 160));
+    --lcd-w: calc(var(--lcd-h) * 160 / 288);
+  }
+  html[data-shell="fullscreen"] {
+    --fs-bezel: calc((100dvh - 100dvw * 288 / 160) / 2);
+    --fs-btn-top: max(2px, calc((var(--fs-bezel) - 40px) / 2));
+  }
+  html[data-shell="fullscreen"] .mode-fab { top: var(--fs-btn-top); }
+  html[data-shell="fullscreen"] .chrome {
+    position: fixed;
+    left: 4px;
+    top: var(--fs-btn-top);
+    right: auto;
+    width: auto;
+    height: 40px;
+    flex: 0 0 0;
+    overflow: visible;
+    z-index: 79;
+    pointer-events: none;
+    background: transparent;
+    padding: 0;
+    align-items: center;
+  }
+  html[data-shell="fullscreen"] .chrome-left,
+  html[data-shell="fullscreen"] .chrome-brand { display: none; }
+  html[data-shell="fullscreen"] .chrome-right { pointer-events: auto; min-width: 0; gap: 4px; }
+  html[data-shell="fullscreen"] .btn-gear,
+  html[data-shell="fullscreen"] .btn-pause {
+    min-width: 40px; height: 40px; padding: 0 8px;
+    font-size: 11px; letter-spacing: 0;
+  }
+  html[data-shell="fullscreen"] .lcd-well {
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--lcd3);
+  }
+  .panel, .ryoen-lb { touch-action: manipulation; }
+</style>
+</head>
+<body>
+  <div class="desk">
+    <div class="device-wrap">
+      <div class="device" id="device">
+        <div class="side-jack" aria-hidden="true"></div>
+        <div class="side-wheel" aria-hidden="true"></div>
+        <div class="side-strap" aria-hidden="true"></div>
+        <div class="screen-col">
+          <div class="bezel">
+            <header class="chrome">
+              <div class="chrome-left">
+                <div class="led-block">
+                  <div class="led on" id="led"></div>
+                  <div class="led-label">POWER</div>
+                </div>
+              </div>
+              <div class="chrome-brand">RYOEN BOY<small>良緣社</small></div>
+              <div class="chrome-right">
+                <button type="button" class="btn-pause" id="btnPause" hidden>暫停</button>
+                <button type="button" class="btn-gear" id="btnSettings" aria-label="設定">設定</button>
+              </div>
+            </header>
+            <div class="lcd-well">
+              <div class="lcd-shake" id="lcdShake">
+                <canvas id="lcd" width="160" height="288"></canvas>
+                <div class="lcd-ui" id="lcdUi">
+                  <button type="button" class="btn-start" id="btnStart">開始</button>
+                </div>
+              </div>
+              <div class="glass"></div>
+            </div>
+            <div class="bezel-sub">Portable LCD · 良緣社</div>
+          </div>
+        </div>
+        <div class="foot">
+          <div class="speaker" id="speaker" aria-hidden="true"></div>
+          <div class="foot-mark">© 良緣社  ·  RYOEN BOY</div>
+        </div>
+        <button type="button" class="mode-fab" id="modeFab" aria-label="切換掌機版／全螢幕">
+  <span class="mode-fab-face" aria-hidden="true">
+    <svg class="ico-handheld" viewBox="0 0 18 18" width="18" height="18">
+      <rect x="4.2" y="1.2" width="9.6" height="15.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="6" y="3.2" width="6" height="5.4" fill="currentColor"/>
+      <path d="M9 11.2v3.2M7.4 12.8h3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/>
+    </svg>
+    <svg class="ico-fullscreen" viewBox="0 0 18 18" width="18" height="18">
+      <rect x="3.5" y="3.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M3.5 7.2V3.5H7.2M14.5 7.2V3.5H10.8M3.5 10.8v3.7H7.2M14.5 10.8v3.7H10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+    </svg>
+  </span>
+</button>
+
+        <div class="panel" id="settings" hidden>
+          <div class="panel-hd"><b>設定</b><button type="button" id="setClose">X</button></div>
+          <div class="panel-body">
+            <p>只留音效和震動。點洞就能打，不用按鍵。</p>
+            <div class="panel-row"><span>音效</span><button type="button" class="tog" id="togMute">開</button></div>
+            <div class="panel-row"><span>震動</span><button type="button" class="tog" id="togVib">開</button></div>
+          </div>
+        </div>
+        <div class="panel" id="levels" hidden>
+          <div class="panel-hd"><b>選關</b><button type="button" id="lvClose">X</button></div>
+          <div class="panel-body">
+            <p>自己探頭的，別喊冤。通關才開下一關。</p>
+            <div class="lv-grid" id="lvGrid"></div>
+          </div>
+        </div>
+        <div class="panel" id="overlay" hidden>
+          <div class="panel-hd"><b id="ovTitle">過關</b><button type="button" id="ovClose">X</button></div>
+          <div class="panel-body">
+            <p id="ovMsg"></p>
+            <div class="acts" id="ovActs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* 鎖死手機瀏覽器縮放：雙指、iOS 手勢、連點放大、頁面拖動與長按放大鏡。 */
+(function () {
+  'use strict';
+  var ALLOW = 'input,textarea,select,[data-zoom-allow],.ryoen-lb,.settings,.panel,.settings-body,.ryoen-lb-body';
+  function allowed(el) {
+    try { return !!(el && el.closest && el.closest(ALLOW)); } catch (e) { return false; }
+  }
+  function block(e) { e.preventDefault(); }
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (type) {
+    document.addEventListener(type, block, { passive: false, capture: true });
+    window.addEventListener(type, block, { passive: false, capture: true });
+  });
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+    if (allowed(e.target)) return;
+    e.preventDefault();
+  }, { passive: false, capture: true });
+  var lastT = 0, lastX = 0, lastY = 0;
+  document.addEventListener('touchend', function (e) {
+    if (allowed(e.target)) return;
+    var t = e.changedTouches && e.changedTouches[0];
+    var x = t ? t.clientX : 0, y = t ? t.clientY : 0;
+    var now = Date.now();
+    if (now - lastT <= 350 && Math.abs(x - lastX) < 24 && Math.abs(y - lastY) < 24) e.preventDefault();
+    lastT = now; lastX = x; lastY = y;
+  }, { passive: false, capture: true });
+  document.addEventListener('dblclick', function (e) {
+    if (allowed(e.target)) return;
+    e.preventDefault();
+  }, { capture: true });
+})();
+</script>
+<script src="../leaderboard/leaderboard.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const W = 160, H = 288;
+  const C0 = '#0f380f', C1 = '#306230', C2 = '#8bac0f', C3 = '#9bbc0f';
+  const PAL = { '.': null, '#': C0, 'D': C1, 'M': C2, 'L': C3 };
+  const STORE_PROG = 'ryoen-boy-whack-progress';
+  const STORE_MUTE = 'ryoen-boy-whack-mute';
+  const STORE_VIB = 'ryoen-boy-whack-vib';
+
+  const STORE_SHELL = 'ryoen-boy-whack-shell';
+  const SHELL_DEFAULT = 'fullscreen';
+  let shellMode = SHELL_DEFAULT;
+  try {
+    const v = localStorage.getItem(STORE_SHELL);
+    if (v === 'handheld' || v === 'fullscreen') shellMode = v;
+  } catch (e) {}
+
+  function updateModeFab() {
+    const fab = document.getElementById('modeFab');
+    if (!fab) return;
+    const fs = shellMode === 'fullscreen';
+    fab.setAttribute('aria-label', fs ? '目前全螢幕，點一下改掌機版' : '目前掌機版，點一下改全螢幕');
+    fab.title = fs ? '切換掌機版' : '切換全螢幕';
+  }
+  function applyShell(next, fromUser) {
+    next = next === 'fullscreen' ? 'fullscreen' : 'handheld';
+    const changed = next !== shellMode;
+    shellMode = next;
+    document.documentElement.setAttribute('data-shell', shellMode);
+    try { localStorage.setItem(STORE_SHELL, shellMode); } catch (e) {}
+    updateModeFab();
+    if (fromUser && changed && mode === 'play') {
+      mode = 'pause';
+      const b = document.getElementById('btnPause');
+      if (b) { b.hidden = false; b.textContent = '繼續'; }
+    }
+    window.dispatchEvent(new Event('resize'));
+  }
+  applyShell(shellMode, false);
+  const modeFab = document.getElementById('modeFab');
+  if (modeFab) modeFab.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    ensureAudio();
+    applyShell(shellMode === 'fullscreen' ? 'handheld' : 'fullscreen', true);
+  });
+
+  const GOLD_CHANCE = 0.12;
+  const PEEK_FACES = ['peek', 'smirk', 'tongue', 'nose', 'roll'];
+  const HIT_FACES = ['dizzy', 'cry', 'possum'];
+
+  /* 關卡數值完全沿用範本；名稱只換皮。 */
+  const LEVELS = [
+    { id:1, name:'第 1 關・先伸頭', holes:6, cols:2, rows:3, mole_show_ms:900, spawn_interval_ms:900, simultaneous:1, bomb_chance:0.0, duration_sec:30, hit_target:10, hit_score:100, bomb_penalty:150 },
+    { id:2, name:'第 2 關・加快', holes:6, cols:2, rows:3, mole_show_ms:800, spawn_interval_ms:800, simultaneous:1, bomb_chance:0.0, duration_sec:30, hit_target:12, hit_score:100, bomb_penalty:150 },
+    { id:3, name:'第 3 關・九洞', holes:9, cols:3, rows:3, mole_show_ms:750, spawn_interval_ms:700, simultaneous:1, bomb_chance:0.0, duration_sec:30, hit_target:14, hit_score:100, bomb_penalty:150 },
+    { id:4, name:'第 4 關・壞菇出現', holes:9, cols:3, rows:3, mole_show_ms:700, spawn_interval_ms:650, simultaneous:1, bomb_chance:0.06, duration_sec:30, hit_target:16, hit_score:100, bomb_penalty:150 },
+    { id:5, name:'第 5 關・雙菇', holes:9, cols:3, rows:3, mole_show_ms:650, spawn_interval_ms:600, simultaneous:2, bomb_chance:0.08, duration_sec:35, hit_target:20, hit_score:100, bomb_penalty:150 },
+    { id:6, name:'第 6 關・十二洞', holes:12, cols:3, rows:4, mole_show_ms:600, spawn_interval_ms:550, simultaneous:2, bomb_chance:0.1, duration_sec:35, hit_target:22, hit_score:100, bomb_penalty:150 },
+    { id:7, name:'第 7 關・快手', holes:12, cols:3, rows:4, mole_show_ms:550, spawn_interval_ms:500, simultaneous:2, bomb_chance:0.12, duration_sec:35, hit_target:24, hit_score:100, bomb_penalty:150 },
+    { id:8, name:'第 8 關・三菇', holes:12, cols:3, rows:4, mole_show_ms:500, spawn_interval_ms:450, simultaneous:3, bomb_chance:0.15, duration_sec:40, hit_target:28, hit_score:100, bomb_penalty:150 },
+    { id:9, name:'第 9 關・疾風', holes:12, cols:3, rows:4, mole_show_ms:450, spawn_interval_ms:400, simultaneous:3, bomb_chance:0.18, duration_sec:40, hit_target:30, hit_score:100, bomb_penalty:150 },
+    { id:10, name:'第 10 關・菇潮', holes:12, cols:3, rows:4, mole_show_ms:400, spawn_interval_ms:340, simultaneous:3, bomb_chance:0.22, duration_sec:45, hit_target:35, hit_score:100, bomb_penalty:150 }
+  ];
+
+  const SPR = {
+    peek: [
+      "........########......",
+      ".......##DDDDDD##.....",
+      "......#DDDDDDDDDD#....",
+      ".....#D##########D#...",
+      ".....#D##########D#...",
+      ".....##############...",
+      "......############....",
+      "......#MMMMMMMMMM#....",
+      "......#LLLLLLLLLL#....",
+      "......#L####L###L#....",
+      "......#L#LLLLLL#L#....",
+      "......#LLLLLLLLLL#....",
+      "......#LL######LL#....",
+      "......#LLLLLLLLLL#....",
+      "......#LDLLLLLLLL#....",
+      "......#LLLLLDLLLL#....",
+      "......#LLLLLLLLLL#....",
+      "......#LDLLLLLLLL#....",
+      "......#LLLLLLLLDL#....",
+      "......#LLLLLLLLLL#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......##LLLLLLLL##....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    smirk: [
+      "........########......",
+      ".......##DDDDDD##.....",
+      "......#DDDDDDDDDD#....",
+      ".....#D##########D#...",
+      ".....#D##########D#...",
+      ".....##############...",
+      "......############....",
+      "......#MMMMMMMMMM#....",
+      "......#L#LLLLLLLL#....",
+      "......#L###LL###L#....",
+      "......#LLLL#LLL#L#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#LLLLLLLL#....",
+      "......#LL#LLLL#LL#....",
+      "......#LLL######L#....",
+      "......#LLLLLLLLLL#....",
+      "......#LDLLLLLLLL#....",
+      "......#LLLLLDLLLL#....",
+      "......#LLLLLLLLLL#....",
+      "......#LLLLLLLLDL#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......##LLLLLLLL##....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    tongue: [
+      "........########......",
+      ".......##DDDDDD##.....",
+      "......#DDDDDDDDDD#....",
+      ".....#D##########D#...",
+      ".....#D##########D#...",
+      ".....##############...",
+      "......############....",
+      "......#MMMMMMMMMM#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#.#LL#.#L#....",
+      "......#L#L#LL#L#L#....",
+      "......#LLLLLLLLLL#....",
+      "......#LL######LL#....",
+      "......#LL#MMMM#LL#....",
+      "......#LL#MMMM#LL#....",
+      "......#LLL#MM#LLL#....",
+      "......#LLLLMMLLLL#....",
+      "......#LDLL##LLLL#....",
+      "......#LLLLLDLLLL#....",
+      "......#LLLLLLLLDL#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......##LLLLLLLL##....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    nose: [
+      "........########......",
+      ".......##DDDDDD##.....",
+      "......#DDDDDDDDDD#....",
+      ".....#D##########D#...",
+      ".....#D##########D#...",
+      ".....##############...",
+      "......############....",
+      "......#MMMMMMMMMM#....",
+      "......#LLLLLLLLLL#....",
+      "......#L###LL###L#....",
+      "......#L#LLLLL#LL#....",
+      "......#LLLLL#LLLL#....",
+      "......#LL####LLLL#....",
+      "......#LLLLL#LLLL#....",
+      "......#LDLLL##LLL#....",
+      "..ML..#LLLLL#LLLL#....",
+      ".#LL#.#LLLLLLLLDL#....",
+      ".#L#L##LLLLLLLLLL#....",
+      ".#LLL#LLLLLLLLLLL#....",
+      "..###.#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......##LLLLLLLL##....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    roll: [
+      "........########......",
+      ".......##DDDDDD##.....",
+      "......#DDDDDDDDDD#....",
+      ".....#D##########D#...",
+      ".....#D##########D#...",
+      ".....##############...",
+      "......############....",
+      "......#MMMMMMMMMM#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LL##LL#L#....",
+      "......#LLLLLLLLLL#....",
+      "......#LL#LLLLLLL#....",
+      "......#LLL#####LL#....",
+      "......#LLLLLLLLLL#....",
+      "......#LDLLLLLLLL#....",
+      "......#LLLLLDLLLL#....",
+      "......#LLLLLLLLLL#....",
+      "......#LLLLLLLLDL#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......##LLLLLLLL##....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    tease: [
+      "......................",
+      "..........########....",
+      ".........##DDDDDD##...",
+      "........#DD######D#...",
+      ".......#D#########D#..",
+      ".......##############.",
+      "........#LLLL###LL#...",
+      "........#LL#LLLL#L#...",
+      "........#LLLLLLLLL#...",
+      "........#LL######L#...",
+      "........#LLLLLLLLL#...",
+      ".......#LLLDLLLLLL#...",
+      "......#LLLLLLDLLLL#...",
+      ".....#LLLLLLLLLLLL#...",
+      "....#LLLLLLLLLLLL#....",
+      "...#LLLLLLLLLLLL#.....",
+      "...#LLLL###LLLLL#.....",
+      "....#LL#LLL#LLLL#.....",
+      ".....#LLLLLLLLLL#.....",
+      "......##LLLLLL##......",
+      ".......#L#..#L#.......",
+      ".......#L#............",
+      ".......##.............",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    possum: [
+      "......................",
+      ".......########.......",
+      "......##DDDDDD##......",
+      ".....#DDDDDDDDDD#.....",
+      "....#D##########D#....",
+      "....##############....",
+      ".....############.....",
+      ".....#MMMMMMMMMM#.....",
+      ".....#LLLLLLLLLL#.....",
+      ".....#LLLLLL###L#.....",
+      ".....#L#####LL#L#.....",
+      ".....#LLLLLLLLLL#.....",
+      ".....#LL#LLLL#LL#.....",
+      ".....#LLLL#M#LLL#.....",
+      ".....#LLLLLLLLLL#.....",
+      ".....#LDLLLLLLLL#.....",
+      ".....#LLLLLDLLLL#.....",
+      ".....#LLLLLLLLLL#.....",
+      ".....#L#LLLLLL#L#.....",
+      ".....#L#LLLLLL#L#.....",
+      ".....##LLLLLLLL##.....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    dizzy: [
+      "....M#....########....",
+      "......M#.##DDDDDD##...",
+      "......#DDDDDDDDDD#....",
+      ".....#D##########D#...",
+      ".....#D##########D#...",
+      ".....##############...",
+      "......############....",
+      "......#MMMMMMMMMM#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#L#LL#L#L#....",
+      "......#LL#LLLL#LL#....",
+      "......#L#L#LL#L#L#....",
+      "......#LLLLLLLLLL#....",
+      "......#LL#LLLL#LL#....",
+      "......#LLLLLLLLLL#....",
+      "......#LDLLLLLLLL#....",
+      "......#LLLLLDLLLL#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......##LLLLLLLL##....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    cry: [
+      "........########......",
+      ".......##DDDDDD##.....",
+      "......#DDDDDDDDDD#....",
+      ".....#D##########D#...",
+      ".....#D##########D#...",
+      ".....##############...",
+      "......############....",
+      "......#MMMMMMMMMM#....",
+      "......#LLLLLLLLLL#....",
+      "......#L###LL###L#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#DLLLLD#L#....",
+      "......#LLDLLLLDLL#....",
+      "......#LL#LLLL#LL#....",
+      "......#LLL####LLL#....",
+      "......#L#LLLLLL#L#....",
+      "......#LDLLLLLLLL#....",
+      "......#LLLLLDLLLL#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......##LLLLLLLL##....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    gold: [
+      "....L...#LLLLLL#......",
+      "...L...#LMMMMMML#...L.",
+      "......#LMMMMMMMML#....",
+      ".....#LM########ML#...",
+      ".....#LMMMMMMMMMML#...",
+      ".....#LMMMMMMMMMML#...",
+      "......#LLLLLLLLLL#....",
+      "......#MMMMMMMMMM#....",
+      "......#LLLLLLLLLL#....",
+      "......#L####L###L#....",
+      "......#LLLL#LLL#L#....",
+      "......#LLLLLLLLLL#....",
+      "......#LL#LLLL#LL#....",
+      "......#LLL######L#....",
+      "......#LLLLLLLLLL#....",
+      "......#LDLLLLLLLL#....",
+      "......#LLLLLDLLLL#....",
+      "......#LLLLLLLLLL#....",
+      "......#LLLLLLLLDL#....",
+      "......#LLLLLLLLLL#....",
+      "......#L#LLLLLL#L#....",
+      "......#L#LLLLLL#L#....",
+      "......##LLLLLLLL##....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+    bomb: [
+      ".................M#...",
+      "................#M....",
+      "........########M.....",
+      ".......##DDDDDD##.....",
+      "......#DD######DD#....",
+      ".....#D##########D#...",
+      ".....##############...",
+      "......############....",
+      "......#DDDDDDDDDD#....",
+      "......#D#D#DD#D#D#....",
+      "......#DD#LDDL#DD#....",
+      "......#D#D#DD#D#D#....",
+      "......#DDDDDDDDDD#....",
+      "......#DD######DD#....",
+      "......#DDDDDDDDDD#....",
+      "......#D#DDDDDD#D#....",
+      "......#DDDDDDDDDD#....",
+      "......#D#DDDDDD#D#....",
+      "......#D#DDDDDD#D#....",
+      "......##DDDDDDDD##....",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+    ],
+  };
+
+  const canvas = document.getElementById('lcd');
+  const lcdShake = document.getElementById('lcdShake');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const speakerEl = document.getElementById('speaker');
+  if (speakerEl) for (let i = 0; i < 40; i++) speakerEl.appendChild(document.createElement('i'));
+
+  let muted = false, vibOn = true;
+  try { muted = localStorage.getItem(STORE_MUTE) === '1'; } catch (e) {}
+  try { const v = localStorage.getItem(STORE_VIB); if (v === '0') vibOn = false; if (v === '1') vibOn = true; } catch (e) {}
+
+  function loadProg() {
+    const d = { highScore: 0, unlockedLevels: [1], clearedLevels: [], lastPlayedLevel: 1 };
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE_PROG) || 'null');
+      if (raw && typeof raw === 'object') {
+        d.highScore = Number(raw.highScore) || 0;
+        if (Array.isArray(raw.unlockedLevels) && raw.unlockedLevels.length) d.unlockedLevels = raw.unlockedLevels.map(Number);
+        if (Array.isArray(raw.clearedLevels)) d.clearedLevels = raw.clearedLevels.map(Number);
+        d.lastPlayedLevel = Number(raw.lastPlayedLevel) || 1;
+      }
+    } catch (e) {}
+    return d;
+  }
+  function saveProg() {
+    try { localStorage.setItem(STORE_PROG, JSON.stringify(progress)); } catch (e) {}
+  }
+  let progress = loadProg();
+
+  function isUnlocked(id) { return progress.unlockedLevels.indexOf(id) !== -1; }
+  function recordScore(n) {
+    if (n > progress.highScore) progress.highScore = n;
+    saveProg();
+  }
+  function recordWin(id) {
+    if (progress.clearedLevels.indexOf(id) < 0) progress.clearedLevels.push(id);
+    const next = id + 1;
+    if (next <= 10 && progress.unlockedLevels.indexOf(next) < 0) progress.unlockedLevels.push(next);
+    progress.unlockedLevels.sort(function (a, b) { return a - b; });
+    saveProg();
+  }
+
+  let audioCtx = null;
+  function ensureAudio() {
+    if (muted) return;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq, dur, vol, slide) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.linearRampToValueAtTime(freq + slide, t + dur);
+    g.gain.setValueAtTime(Math.max(0.0001, vol || 0.05), t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfx(name) {
+    if (name === 'hit') { beep(520, 0.07, 0.05); setTimeout(function(){ beep(780, 0.08, 0.05); }, 50); }
+    else if (name === 'gold') { beep(660, 0.07, 0.05); setTimeout(function(){ beep(880, 0.08, 0.05); }, 50); setTimeout(function(){ beep(1040, 0.1, 0.05); }, 110); }
+    else if (name === 'bomb') { beep(180, 0.16, 0.06, -80); }
+    else if (name === 'win') { beep(392, 0.08, 0.05); setTimeout(function(){ beep(523, 0.1, 0.05); }, 80); setTimeout(function(){ beep(784, 0.16, 0.05); }, 180); }
+    else if (name === 'lose') { beep(196, 0.14, 0.05, -40); setTimeout(function(){ beep(110, 0.24, 0.05); }, 140); }
+    else if (name === 'click') { beep(240, 0.04, 0.03); }
+  }
+  function vibrate(ms) {
+    if (!vibOn) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(ms); } catch (e) {}
+    }
+  }
+
+
+  const FONT = {
+    ' ': [0,0,0,0,0,0,0,0],
+    '!': [0x30,0x30,0x30,0x30,0x30,0x00,0x30,0x00],
+    "'": [0x30,0x30,0x20,0x00,0x00,0x00,0x00,0x00],
+    '.': [0x00,0x00,0x00,0x00,0x00,0x00,0x30,0x00],
+    ':': [0x00,0x30,0x30,0x00,0x00,0x30,0x30,0x00],
+    '-': [0x00,0x00,0x00,0x7E,0x00,0x00,0x00,0x00],
+    '+': [0x00,0x18,0x18,0x7E,0x18,0x18,0x00,0x00],
+    '/': [0x00,0x06,0x0C,0x18,0x30,0x60,0x00,0x00],
+    '?': [0x3C,0x66,0x06,0x0C,0x18,0x00,0x18,0x00],
+    '0': [0x3C,0x66,0x6E,0x76,0x66,0x66,0x3C,0x00],
+    '1': [0x18,0x38,0x18,0x18,0x18,0x18,0x3C,0x00],
+    '2': [0x3C,0x66,0x06,0x0C,0x18,0x30,0x7E,0x00],
+    '3': [0x3C,0x66,0x06,0x1C,0x06,0x66,0x3C,0x00],
+    '4': [0x0C,0x1C,0x2C,0x4C,0x7E,0x0C,0x0C,0x00],
+    '5': [0x7E,0x60,0x7C,0x06,0x06,0x66,0x3C,0x00],
+    '6': [0x1C,0x30,0x60,0x7C,0x66,0x66,0x3C,0x00],
+    '7': [0x7E,0x06,0x0C,0x18,0x18,0x18,0x18,0x00],
+    '8': [0x3C,0x66,0x66,0x3C,0x66,0x66,0x3C,0x00],
+    '9': [0x3C,0x66,0x66,0x3E,0x06,0x0C,0x38,0x00],
+    'A': [0x18,0x3C,0x66,0x66,0x7E,0x66,0x66,0x00],
+    'B': [0x7C,0x66,0x66,0x7C,0x66,0x66,0x7C,0x00],
+    'C': [0x3C,0x66,0x60,0x60,0x60,0x66,0x3C,0x00],
+    'D': [0x78,0x6C,0x66,0x66,0x66,0x6C,0x78,0x00],
+    'E': [0x7E,0x60,0x60,0x7C,0x60,0x60,0x7E,0x00],
+    'F': [0x7E,0x60,0x60,0x7C,0x60,0x60,0x60,0x00],
+    'G': [0x3C,0x66,0x60,0x6E,0x66,0x66,0x3C,0x00],
+    'H': [0x66,0x66,0x66,0x7E,0x66,0x66,0x66,0x00],
+    'I': [0x3C,0x18,0x18,0x18,0x18,0x18,0x3C,0x00],
+    'J': [0x1E,0x0C,0x0C,0x0C,0x0C,0x6C,0x38,0x00],
+    'K': [0x66,0x6C,0x78,0x70,0x78,0x6C,0x66,0x00],
+    'L': [0x60,0x60,0x60,0x60,0x60,0x60,0x7E,0x00],
+    'M': [0x63,0x77,0x7F,0x6B,0x63,0x63,0x63,0x00],
+    'N': [0x66,0x76,0x7E,0x7E,0x6E,0x66,0x66,0x00],
+    'O': [0x3C,0x66,0x66,0x66,0x66,0x66,0x3C,0x00],
+    'P': [0x7C,0x66,0x66,0x7C,0x60,0x60,0x60,0x00],
+    'Q': [0x3C,0x66,0x66,0x66,0x66,0x6C,0x36,0x00],
+    'R': [0x7C,0x66,0x66,0x7C,0x78,0x6C,0x66,0x00],
+    'S': [0x3C,0x66,0x60,0x3C,0x06,0x66,0x3C,0x00],
+    'T': [0x7E,0x18,0x18,0x18,0x18,0x18,0x18,0x00],
+    'U': [0x66,0x66,0x66,0x66,0x66,0x66,0x3C,0x00],
+    'V': [0x66,0x66,0x66,0x66,0x66,0x3C,0x18,0x00],
+    'W': [0x63,0x63,0x63,0x6B,0x7F,0x77,0x63,0x00],
+    'X': [0x66,0x66,0x3C,0x18,0x3C,0x66,0x66,0x00],
+    'Y': [0x66,0x66,0x66,0x3C,0x18,0x18,0x18,0x00],
+    'Z': [0x7E,0x06,0x0C,0x18,0x30,0x60,0x7E,0x00],
+    '*': [0x00,0x10,0x54,0x38,0x54,0x10,0x00,0x00],
+    'x': [0x00,0x66,0x3C,0x18,0x3C,0x66,0x00,0x00]
+  };
+
+  function px(x, y, color) { ctx.fillStyle = color; ctx.fillRect(x, y, 1, 1); }
+  function fill(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); }
+  function drawSprite(map, x, y, scale) {
+    scale = scale || 1;
+    x = Math.round(x); y = Math.round(y);
+    for (let r = 0; r < map.length; r++) {
+      const row = map[r];
+      for (let c = 0; c < row.length; c++) {
+        const col = PAL[row[c]];
+        if (col) fill(x + c * scale, y + r * scale, scale, scale, col);
+      }
+    }
+  }
+  function textWidth(str, scale) { return String(str).length * 8 * (scale || 1); }
+  function drawText(str, x, y, color, scale) {
+    scale = scale || 1;
+    str = String(str).toUpperCase();
+    for (let i = 0; i < str.length; i++) {
+      const g = FONT[str[i]] || FONT['?'];
+      for (let row = 0; row < 8; row++) {
+        const bits = g[row];
+        for (let col = 0; col < 8; col++) {
+          if (bits & (0x80 >> col)) fill(x + i * 8 * scale + col * scale, y + row * scale, scale, scale, color);
+        }
+      }
+    }
+  }
+  function drawTextCenter(str, y, color, scale) {
+    scale = scale || 1;
+    drawText(str, (W - textWidth(str, scale)) >> 1, y, color, scale);
+  }
+
+  const LOGO_TEXT = '打松茸';
+  const LOGO_FONT = '400 26px "Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  let logoGlyph = null;
+  function thresholdLogo() {
+    try {
+      const off = document.createElement('canvas');
+      const c = off.getContext('2d', { willReadFrequently: true });
+      if (!c) return null;
+      c.font = LOGO_FONT; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+      const m = c.measureText(LOGO_TEXT);
+      if (!m.width || m.width < 40) return null;
+      const ascent = Math.ceil(m.actualBoundingBoxAscent || 26);
+      const descent = Math.ceil(m.actualBoundingBoxDescent || 4);
+      const pad = 3, w = Math.ceil(m.width) + pad * 2, h = ascent + descent + pad * 2;
+      off.width = w; off.height = h;
+      c.font = LOGO_FONT; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+      c.fillText(LOGO_TEXT, pad, pad + ascent);
+      const img = c.getImageData(0, 0, w, h);
+      const raw = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) raw[i] = img.data[i * 4 + 3] > 140 ? 1 : 0;
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (raw[y*w+x]) {
+        if (x<minX) minX=x; if (x>maxX) maxX=x; if (y<minY) minY=y; if (y>maxY) maxY=y;
+      }
+      if (maxX < minX) return null;
+      const nw = maxX-minX+1, nh = maxY-minY+1, out = new Uint8Array(nw*nh);
+      for (let y=0;y<nh;y++) for (let x=0;x<nw;x++) out[y*nw+x] = raw[(y+minY)*w+(x+minX)];
+      return { w:nw, h:nh, bits:out };
+    } catch (e) { return null; }
+  }
+  function ensureLogo() {
+    if (logoGlyph) return logoGlyph;
+    logoGlyph = thresholdLogo();
+    return logoGlyph;
+  }
+  function drawLogo(x, y) {
+    const g = ensureLogo();
+    if (!g) { drawTextCenter('DA SONG RU', y, C0, 1); return; }
+    for (let r = 0; r < g.h; r++) for (let c = 0; c < g.w; c++) {
+      if (!g.bits[r*g.w+c]) continue;
+      const onShadow = (c+1<g.w && r+1<g.h && g.bits[(r+1)*g.w+(c+1)]);
+      if (!onShadow) fill(x+c+1, y+r+1, 1, 1, C1);
+    }
+    for (let r = 0; r < g.h; r++) for (let c = 0; c < g.w; c++) {
+      if (g.bits[r*g.w+c]) fill(x+c, y+r, 1, 1, C0);
+    }
+  }
+  if (document.fonts) {
+    try { document.fonts.load(LOGO_FONT); document.fonts.ready.then(function(){ logoGlyph=null; }); } catch (e) {}
+  }
+
+  /* ---------------- game state ---------------- */
+  let mode = 'title'; /* title | select | play | pause | win | lose */
+  let spec = LEVELS[0];
+  let holes = [];
+  let remaining = 0, hits = 0, score = 0, spawnAcc = 0, clockAcc = 0, ended = false;
+  let pops = []; /* {x,y,text,t,color} */
+  let blinkT = 0, lastTs = 0, freeze = false;
+  let fromQuery = false, pendingWin = false;
+
+  function holeRects(s) {
+    const HUD = 22, PAD = 3;
+    const areaW = W - PAD * 2, areaH = H - HUD - PAD;
+    const cw = Math.floor(areaW / s.cols), rh = Math.floor(areaH / s.rows);
+    const list = [];
+    for (let r = 0; r < s.rows; r++) {
+      for (let c = 0; c < s.cols; c++) {
+        if (list.length >= s.holes) break;
+        const x = PAD + c * cw, y = HUD + r * rh;
+        const pad = 2;
+        list.push({ x: x + pad, y: y + pad, w: cw - pad * 2, h: rh - pad * 2 });
+      }
+    }
+    return list;
+  }
+
+  function resetHoles(s) {
+    const rects = holeRects(s);
+    holes = rects.map(function (rc) {
+      return { x: rc.x, y: rc.y, w: rc.w, h: rc.h, kind: null, face: null, left: 0, hitT: 0 };
+    });
+  }
+
+  function emptyInfo() {
+    let empty = 0, up = 0;
+    for (let i = 0; i < holes.length; i++) {
+      if (!holes[i].kind) empty++; else up++;
+    }
+    return { empty: empty, up: up };
+  }
+
+  function pop(slot, kind, face) {
+    slot.kind = kind;
+    slot.face = face;
+    slot.left = spec.mole_show_ms / 1000;
+    slot.hitT = 0;
+  }
+
+  function spawn() {
+    const info = emptyInfo();
+    if (info.up >= (spec.simultaneous || 1) || info.empty < 1) return;
+    const options = [];
+    for (let i = 0; i < holes.length; i++) if (!holes[i].kind) options.push(i);
+    const slot = holes[options[(Math.random() * options.length) | 0]];
+    if (Math.random() < (spec.bomb_chance || 0)) {
+      pop(slot, 'bomb', 'bomb');
+    } else if (Math.random() < GOLD_CHANCE) {
+      pop(slot, 'gold', 'gold');
+    } else {
+      pop(slot, 'mole', PEEK_FACES[(Math.random() * PEEK_FACES.length) | 0]);
+    }
+  }
+
+  function addPop(slot, text, color) {
+    pops.push({ x: slot.x + slot.w / 2, y: slot.y + 8, text: text, t: 0.7, color: color || C0 });
+  }
+
+  function hideSlot(slot) {
+    slot.kind = null; slot.face = null; slot.left = 0; slot.hitT = 0;
+  }
+
+  function hitHole(index) {
+    if (ended || mode !== 'play') return false;
+    const slot = holes[index];
+    if (!slot || !slot.kind || slot.hitT > 0) return false;
+    const kind = slot.kind;
+    if (kind === 'mole' || kind === 'gold') {
+      hits += 1;
+      const add = kind === 'gold' ? (spec.hit_score || 100) * 3 : (spec.hit_score || 100);
+      score += add;
+      slot.face = kind === 'gold' ? 'dizzy' : HIT_FACES[(Math.random() * HIT_FACES.length) | 0];
+      slot.hitT = 0.22;
+      slot.kind = 'hit';
+      addPop(slot, '+' + add, C0);
+      sfx(kind === 'gold' ? 'gold' : 'hit');
+      vibrate(kind === 'gold' ? [40, 30, 50] : 50);
+      if (lcdShake) {
+        lcdShake.style.transform = 'translate(0,1px)';
+        setTimeout(function(){ lcdShake.style.transform = ''; }, 80);
+      }
+      if (hits >= spec.hit_target) pendingWin = true;
+    } else if (kind === 'bomb') {
+      score = Math.max(0, score - (spec.bomb_penalty || 150));
+      slot.face = 'bomb';
+      slot.hitT = 0.22;
+      slot.kind = 'hit';
+      addPop(slot, '-' + (spec.bomb_penalty || 150), C0);
+      sfx('bomb');
+      vibrate([80, 40, 80]);
+    }
+    return true;
+  }
+
+  function finishWin() {
+    if (ended) return;
+    ended = true;
+    mode = 'win';
+    recordScore(score);
+    recordWin(spec.id);
+    sfx('win');
+    showOverlay('過關', '擊中 ' + hits + ' 隻，目標 ' + spec.hit_target + '。分數 ' + score + '。下一批更賤。', winButtons());
+  }
+  function finishLose() {
+    if (ended) return;
+    ended = true;
+    mode = 'lose';
+    recordScore(score);
+    sfx('lose');
+    showOverlay('失敗', '時間到。擊中 ' + hits + '/' + spec.hit_target + '，分數 ' + score + '。手就這樣？它已經在挖鼻孔了。', loseButtons());
+    openLeaderboard();
+  }
+
+  function startLevel(id, query) {
+    const s = LEVELS.filter(function (l) { return l.id === id; })[0];
+    if (!s) return;
+    if (!query && !isUnlocked(id)) return;
+    fromQuery = !!query;
+    spec = s;
+    progress.lastPlayedLevel = id;
+    saveProg();
+    resetHoles(s);
+    remaining = s.duration_sec;
+    hits = 0; score = 0; spawnAcc = 0; clockAcc = 0; ended = false; pendingWin = false; pops = [];
+    mode = 'play'; freeze = false;
+    hideAllPanels();
+    document.getElementById('btnPause').hidden = false;
+    document.getElementById('btnPause').textContent = '暫停';
+    document.getElementById('btnStart').hidden = true;
+    spawn();
+  }
+
+  function goTitle() {
+    mode = 'title'; ended = true; holes = []; pops = [];
+    hideAllPanels();
+    document.getElementById('btnPause').hidden = true;
+    document.getElementById('btnStart').hidden = false;
+  }
+
+  /* ---------------- overlays ---------------- */
+  const settingsEl = document.getElementById('settings');
+  const levelsEl = document.getElementById('levels');
+  const overlayEl = document.getElementById('overlay');
+  function hideAllPanels() {
+    settingsEl.hidden = true;
+    levelsEl.hidden = true;
+    overlayEl.hidden = true;
+  }
+  function syncTogs() {
+    const tm = document.getElementById('togMute');
+    const tv = document.getElementById('togVib');
+    tm.textContent = muted ? '關' : '開';
+    tm.classList.toggle('on', !muted);
+    tv.textContent = vibOn ? '開' : '關';
+    tv.classList.toggle('on', vibOn);
+  }
+  function openSettings() {
+    ensureAudio();
+    syncTogs();
+    settingsEl.hidden = false;
+  }
+  function renderLevels() {
+    const grid = document.getElementById('lvGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach(function (lv) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const open = isUnlocked(lv.id);
+      b.disabled = !open;
+      b.textContent = open ? lv.name : ('第 ' + lv.id + ' 關  鎖定');
+      if (progress.clearedLevels.indexOf(lv.id) >= 0) b.classList.add('on');
+      b.addEventListener('click', function () {
+        if (!open) return;
+        sfx('click');
+        startLevel(lv.id, false);
+      });
+      grid.appendChild(b);
+    });
+  }
+  function openLevels() {
+    hideAllPanels();
+    renderLevels();
+    levelsEl.hidden = false;
+    document.getElementById('btnStart').hidden = true;
+    mode = 'select';
+  }
+  function showOverlay(title, msg, buttons) {
+    document.getElementById('ovTitle').textContent = title;
+    document.getElementById('ovMsg').textContent = msg;
+    const acts = document.getElementById('ovActs');
+    acts.innerHTML = '';
+    (buttons || []).forEach(function (bt) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'act';
+      b.textContent = bt.label;
+      b.addEventListener('click', function () { sfx('click'); bt.onClick(); });
+      acts.appendChild(b);
+    });
+    overlayEl.hidden = false;
+    document.getElementById('btnPause').hidden = true;
+  }
+  function winButtons() {
+    const btns = [{ label: '再玩一次', onClick: function () { startLevel(spec.id, fromQuery); } }];
+    if (spec.id < 10 && (fromQuery || isUnlocked(spec.id + 1))) {
+      btns.push({ label: '下一關', onClick: function () { startLevel(spec.id + 1, fromQuery); } });
+    }
+    btns.push({ label: '登錄分數', onClick: openLeaderboard });
+    btns.push({ label: '回選單', onClick: function () { hideAllPanels(); openLevels(); } });
+    return btns;
+  }
+  function loseButtons() {
+    return [
+      { label: '再玩一次', onClick: function () { if (window.RyoenLB) window.RyoenLB.close(); startLevel(spec.id, fromQuery); } },
+      { label: '登錄分數', onClick: openLeaderboard },
+      { label: '回選單', onClick: function () { if (window.RyoenLB) window.RyoenLB.close(); hideAllPanels(); openLevels(); } }
+    ];
+  }
+
+  function openLeaderboard() {
+    if (window.RyoenLB) window.RyoenLB.open({ score: score });
+  }
+
+  /* ---------------- drawing ---------------- */
+  function drawOvalRows(cx, cy, rx, ry, color, yMinRel, yMaxRel) {
+    rx = Math.max(2, rx); ry = Math.max(1, ry);
+    const y0 = Math.max(Math.ceil(-ry), yMinRel == null ? -999 : yMinRel);
+    const y1 = Math.min(Math.floor(ry), yMaxRel == null ? 999 : yMaxRel);
+    for (let y = y0; y <= y1; y++) {
+      const t = 1 - (y * y) / (ry * ry);
+      if (t <= 0) continue;
+      const hw = Math.sqrt(t) * rx;
+      fill(Math.round(cx - hw), Math.round(cy + y), Math.max(1, Math.round(hw * 2)), 1, color);
+    }
+  }
+  function drawPit(cx, cy, rx, ry, part) {
+    /* part: -1 back (top half), 1 front lip, 0 whole */
+    const y0 = part === 1 ? 0 : -999;
+    const y1 = part === -1 ? -1 : 999;
+    drawOvalRows(cx, cy, rx + 2, ry + 2, C1, y0, y1);
+    drawOvalRows(cx, cy, rx, ry, C0, y0, y1);
+    drawOvalRows(cx, cy - 1, Math.max(3, rx - 3), Math.max(1, ry - 2), C1, y0, y1);
+    if (part !== -1) drawOvalRows(cx, cy + 1, Math.max(3, rx - 5), Math.max(1, ry - 3), C0, Math.max(y0, 0), y1);
+  }
+  function drawHole(slot) {
+    const x = slot.x, y = slot.y, w = slot.w, h = slot.h;
+    const cx = x + w / 2;
+    const ry = Math.max(3, Math.round(Math.min(8, h * 0.11)));
+    const rx = Math.max(8, Math.round(w * 0.36));
+    const cy = y + h - ry - 2;
+    drawPit(cx, cy, rx, ry, slot.face ? -1 : 0);
+    if (!slot.face) return;
+    const map = SPR[slot.face] || SPR.peek;
+    const maxS = Math.max(1, Math.min(2, Math.floor(Math.min(w / 22, h / 26))));
+    const sw = 22 * maxS, sh = 28 * maxS;
+    let sy = Math.round(cy - 2 - sh + 5);
+    if (slot.face === 'tease') sy += 3;
+    if (slot.hitT > 0) sy += 2;
+    if (sy < y - 2) sy = y - 2;
+    const sx = Math.round(cx - sw / 2);
+    drawSprite(map, sx, sy, maxS);
+    /* 洞口前緣蓋住腳，看起來是從洞裡探出來 */
+    drawPit(cx, cy, rx, ry, 1);
+  }
+
+  function drawHud() {
+    fill(0, 0, W, 22, C3);
+    fill(0, 21, W, 1, C1);
+    const t = 'T' + String(Math.max(0, remaining | 0)).padStart(2, '0');
+    const hstr = hits + '/' + spec.hit_target;
+    drawText('SC ' + score, 2, 7, C0, 1);
+    drawText(t, 70, 7, C0, 1);
+    const hw = textWidth(hstr, 1);
+    drawText(hstr, W - 2 - hw, 7, C0, 1);
+  }
+
+  function drawTitle() {
+    fill(0, 0, W, H, C3);
+    drawSprite(SPR.smirk, (W - 22) >> 1, 28, 2);
+    const g = ensureLogo();
+    if (g) drawLogo((W - g.w) >> 1, 96);
+    else drawTextCenter('DA SONG RU', 100, C0, 1);
+    drawTextCenter('HI ' + progress.highScore, 250, C1, 1);
+  }
+
+  function drawPlay() {
+    fill(0, 0, W, H, C3);
+    drawHud();
+    for (let i = 0; i < holes.length; i++) drawHole(holes[i]);
+    for (let i = 0; i < pops.length; i++) {
+      const p = pops[i];
+      const tw = textWidth(p.text, 1);
+      drawText(p.text, Math.round(p.x - tw / 2), Math.round(p.y), p.color, 1);
+    }
+    if (mode === 'pause') {
+      fill(16, 110, 128, 40, C3);
+      fill(16, 110, 128, 1, C0); fill(16, 149, 128, 1, C0);
+      fill(16, 110, 1, 40, C0); fill(143, 110, 1, 40, C0);
+      drawTextCenter('PAUSE', 126, C0, 1);
+    }
+  }
+
+  function render() {
+    if (mode === 'title' || (mode === 'select' && holes.length === 0)) drawTitle();
+    else drawPlay();
+  }
+
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(80, ts - lastTs) / 1000;
+    lastTs = ts;
+    blinkT += dt;
+    if (mode === 'play' && !ended && !freeze) {
+      clockAcc += dt;
+      while (clockAcc >= 1) {
+        clockAcc -= 1;
+        remaining -= 1;
+        if (remaining <= 0) { remaining = 0; if (pendingWin) finishWin(); else finishLose(); break; }
+      }
+      spawnAcc += dt * 1000;
+      while (spawnAcc >= spec.spawn_interval_ms) {
+        spawnAcc -= spec.spawn_interval_ms;
+        if (!ended) spawn();
+      }
+      for (let i = 0; i < holes.length; i++) {
+        const sl = holes[i];
+        if (sl.hitT > 0) {
+          sl.hitT -= dt;
+          if (sl.hitT <= 0) {
+            hideSlot(sl);
+            if (pendingWin) finishWin();
+          }
+        } else if (sl.kind && sl.kind !== 'hit') {
+          sl.left -= dt;
+          if (sl.left <= 0) {
+            /* 沒打到：扭屁股挑釁一下再縮回去 */
+            if (sl.kind !== 'bomb' && sl.face !== 'tease') {
+              sl.face = 'tease';
+              sl.left = 0.22;
+            } else {
+              hideSlot(sl);
+            }
+          }
+        }
+      }
+      for (let i = pops.length - 1; i >= 0; i--) {
+        pops[i].t -= dt; pops[i].y -= dt * 24;
+        if (pops[i].t <= 0) pops.splice(i, 1);
+      }
+    }
+    render();
+  }
+
+  /* ---------------- input: tap holes ---------------- */
+  function holeAt(cssX, cssY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (cssX - rect.left) * (W / rect.width);
+    const y = (cssY - rect.top) * (H / rect.height);
+    for (let i = 0; i < holes.length; i++) {
+      const sl = holes[i];
+      if (x >= sl.x && x <= sl.x + sl.w && y >= sl.y && y <= sl.y + sl.h) return i;
+    }
+    return -1;
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    ensureAudio();
+    if (mode !== 'play' || ended) return;
+    const i = holeAt(e.clientX, e.clientY);
+    if (i >= 0) hitHole(i);
+  });
+
+  document.getElementById('btnStart').addEventListener('click', function () {
+    ensureAudio(); sfx('click'); openLevels();
+  });
+  document.getElementById('btnSettings').addEventListener('click', function () {
+    ensureAudio(); sfx('click');
+    if (!settingsEl.hidden) { settingsEl.hidden = true; return; }
+    if (mode === 'play') {
+      mode = 'pause';
+      document.getElementById('btnPause').textContent = '繼續';
+    }
+    openSettings();
+  });
+  document.getElementById('setClose').addEventListener('click', function () {
+    sfx('click'); settingsEl.hidden = true;
+  });
+  document.getElementById('togMute').addEventListener('click', function () {
+    muted = !muted;
+    try { localStorage.setItem(STORE_MUTE, muted ? '1' : '0'); } catch (e) {}
+    if (!muted) { ensureAudio(); sfx('click'); }
+    syncTogs();
+  });
+  document.getElementById('togVib').addEventListener('click', function () {
+    vibOn = !vibOn;
+    try { localStorage.setItem(STORE_VIB, vibOn ? '1' : '0'); } catch (e) {}
+    if (vibOn) vibrate(30);
+    sfx('click');
+    syncTogs();
+  });
+  document.getElementById('lvClose').addEventListener('click', function () {
+    sfx('click'); levelsEl.hidden = true; goTitle();
+  });
+  document.getElementById('ovClose').addEventListener('click', function () {
+    sfx('click'); overlayEl.hidden = true;
+    if (mode === 'win' || mode === 'lose') openLevels();
+  });
+  document.getElementById('btnPause').addEventListener('click', function () {
+    if (ended) return;
+    ensureAudio(); sfx('click');
+    if (mode === 'play') {
+      mode = 'pause';
+      this.textContent = '繼續';
+    } else if (mode === 'pause') {
+      mode = 'play'; lastTs = 0;
+      this.textContent = '暫停';
+    }
+  });
+  settingsEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  levelsEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  overlayEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+
+  /* ---------------- leaderboard ---------------- */
+  window.RYOEN_LEADERBOARD = {
+    backend: 'mock',
+    endpoint: '',
+    gameId: 'whack-matsutake',
+    maxScore: 99999,
+    title: '打松茸 排行榜',
+    palette: 'ryoen-boy'
+  };
+  window.RyoenLB = (window.RyoenLeaderboard && window.RyoenLeaderboard.mount)
+    ? window.RyoenLeaderboard.mount({
+        gameId: 'whack-matsutake',
+        backend: 'mock',
+        endpoint: '',
+        maxScore: 99999,
+        title: '打松茸 排行榜',
+        palette: 'ryoen-boy',
+        mount: document.getElementById('device'),
+        onReplay: function () { startLevel(spec.id, fromQuery); }
+      })
+    : null;
+
+  /* ---------------- query ?level= ---------------- */
+  (function () {
+    const q = new URLSearchParams(location.search).get('level');
+    if (!q) return;
+    const id = parseInt(q, 10);
+    if (id >= 1 && id <= 10) {
+      /* 驗收用，不改寫解鎖進度 */
+      document.addEventListener('DOMContentLoaded', function () {});
+      setTimeout(function () { startLevel(id, true); }, 0);
+    }
+  })();
+
+  /* ---------------- debug ---------------- */
+  window.__RYOEN_DEBUG = {
+    getMode: function () { return mode; },
+    getScore: function () { return score; },
+    getHits: function () { return { hits: hits, target: spec.hit_target, remaining: remaining }; },
+    showTitle: function () { if (window.RyoenLB) window.RyoenLB.close(); goTitle(); render(); },
+    showSettings: function () { goTitle(); openSettings(); render(); },
+    getShell: function () { return shellMode; },
+    setShell: function (m) { applyShell(m, false); render(); },
+    toggleShell: function () { applyShell(shellMode === 'fullscreen' ? 'handheld' : 'fullscreen', true); render(); },
+    showLevels: function () { openLevels(); },
+    startLevel: function (id) { startLevel(id || 1, true); },
+    hitHole: hitHole,
+    spawn: spawn,
+    showGameplayDemo: function () {
+      hideAllPanels();
+      if (window.RyoenLB) window.RyoenLB.close();
+      spec = LEVELS[2]; /* 9 holes, room for many faces */
+      resetHoles(spec);
+      const faces = ['smirk', 'tongue', 'nose', 'roll', 'tease', 'gold', 'peek', 'possum', 'bomb'];
+      for (let i = 0; i < holes.length; i++) {
+        const f = faces[i % faces.length];
+        const kind = f === 'bomb' ? 'bomb' : (f === 'gold' ? 'gold' : 'mole');
+        pop(holes[i], kind, f);
+        holes[i].left = 999;
+      }
+      remaining = 19; hits = 4; score = 700;
+      mode = 'play'; ended = true; freeze = true;
+      document.getElementById('btnPause').hidden = false;
+      document.getElementById('btnStart').hidden = true;
+      render();
+    },
+    showOver: function (n) {
+      hideAllPanels();
+      score = (n == null ? 700 : n);
+      hits = 8; spec = LEVELS[0];
+      remaining = 0; ended = true; mode = 'lose';
+      recordScore(score);
+      document.getElementById('btnStart').hidden = true;
+      showOverlay('失敗', '時間到。擊中 ' + hits + '/' + spec.hit_target + '，分數 ' + score + '。手就這樣？它已經在挖鼻孔了。', loseButtons());
+      if (window.RyoenLB) window.RyoenLB.open({ score: score });
+      render();
+    },
+    autoPlayLevel1: function () {
+      startLevel(1, true);
+      const iv = setInterval(function () {
+        if (mode !== 'play' || ended) { clearInterval(iv); return; }
+        for (let i = 0; i < holes.length; i++) {
+          if (holes[i].kind === 'mole' || holes[i].kind === 'gold') { hitHole(i); break; }
+        }
+      }, 80);
+    }
+  };
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
