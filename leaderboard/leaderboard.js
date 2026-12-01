@@ -47,6 +47,18 @@
       { nick: '小惡魔', score: 4100 },
       { nick: '夜池', score: 3660 },
       { nick: 'AKUMA', score: 3290 }
+    ],
+    'whack-matsutake': [
+      { nick: '挖鼻孔', score: 1800 },
+      { nick: '扭一下', score: 1500 },
+      { nick: '翻白眼', score: 1280 },
+      { nick: '吐舌頭', score: 1100 },
+      { nick: '裝死王', score: 980 },
+      { nick: '欠揍菇', score: 860 },
+      { nick: '斜眼笑', score: 740 },
+      { nick: 'PEEKIT', score: 620 },
+      { nick: 'KINOKO', score: 480 },
+      { nick: '短腿哥', score: 320 }
     ]
   };
 
