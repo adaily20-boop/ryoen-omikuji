@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>(function(){var k='ryoen-boy-eryngii-shell',d='handheld';try{var v=localStorage.getItem(k);if(v==='handheld'||v==='fullscreen')d=v;}catch(e){}document.documentElement.setAttribute('data-shell',d);})();</script>
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#d4d2c8">
@@ -41,6 +43,9 @@
     background: var(--plastic);
     font-family: "PingFang TC", "Noto Sans TC", "Hiragino Mincho ProN", "Songti TC", serif;
     overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -525,7 +530,7 @@
     -webkit-font-smoothing: none;
     user-select: text;
     -webkit-user-select: text;
-    touch-action: auto;
+    touch-action: manipulation;
   }
   .settings[hidden] { display: none !important; }
   .settings-hd {
@@ -560,6 +565,109 @@
   }
   .settings-reset { width: 100%; margin-top: 4px; background: var(--lcd0); color: var(--lcd3); }
   .settings-note { font-size: 10px; color: var(--lcd1); margin: 0 0 8px; font-weight: 700; letter-spacing: .04em; }
+
+  /* mode fab + zoom-safe panels */
+.mode-fab {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  right: 4px;
+  z-index: 80;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mode-fab-face {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mode-fab-bg, #ecebe3);
+  color: var(--mode-fab-ink, #3f3d38);
+  box-shadow: 0 0 0 1.5px var(--mode-fab-ink, #3f3d38), 0 1px 2px rgba(0,0,0,.25);
+}
+.mode-fab svg { display: block; }
+html[data-shell="fullscreen"] .mode-fab .ico-handheld { display: none; }
+html:not([data-shell="fullscreen"]) .mode-fab .ico-fullscreen { display: none; }
+.ryoen-lb { touch-action: manipulation !important; }
+  .mode-fab { --mode-fab-bg: #ecebe3; --mode-fab-ink: #3f3d38; }
+  html[data-shell="fullscreen"] .mode-fab { --mode-fab-bg: #9bbc0f; --mode-fab-ink: #0f380f; }
+  html[data-shell="fullscreen"] body,
+  html[data-shell="fullscreen"] .desk { background: var(--bezel); }
+  html[data-shell="fullscreen"] .device {
+    background: var(--bezel);
+    box-shadow: none;
+  }
+  html[data-shell="fullscreen"] .device::before,
+  html[data-shell="fullscreen"] .device::after,
+  html[data-shell="fullscreen"] .side-jack,
+  html[data-shell="fullscreen"] .side-wheel,
+  html[data-shell="fullscreen"] .side-strap,
+  html[data-shell="fullscreen"] .thumb,
+  html[data-shell="fullscreen"] .bezel-sub { display: none !important; }
+  html[data-shell="fullscreen"] .screen-col { padding: 0; }
+  html[data-shell="fullscreen"] .bezel {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    border-radius: 0;
+    background: var(--bezel);
+    box-shadow: none;
+    padding: 0;
+    justify-content: center;
+    --hdr: 0px;
+    --ftr: 0px;
+    --bx: 0px;
+    --avail-w: 100cqw;
+    --avail-h: 100cqh;
+    --lcd-h: min(100cqh, calc(100cqw * 288 / 160));
+    --lcd-w: calc(var(--lcd-h) * 160 / 288);
+  }
+  html[data-shell="fullscreen"] {
+    --fs-bezel: calc((100dvh - 100dvw * 288 / 160) / 2);
+    --fs-btn-top: max(2px, calc((var(--fs-bezel) - 40px) / 2));
+  }
+  html[data-shell="fullscreen"] .mode-fab { top: var(--fs-btn-top); }
+  html[data-shell="fullscreen"] .chrome {
+    position: fixed;
+    left: 4px;
+    top: var(--fs-btn-top);
+    right: auto;
+    width: auto;
+    height: 40px;
+    flex: 0 0 0;
+    overflow: visible;
+    z-index: 79;
+    pointer-events: none;
+    background: transparent;
+    padding: 0;
+    align-items: center;
+  }
+  html[data-shell="fullscreen"] .chrome-left,
+  html[data-shell="fullscreen"] .chrome-brand { display: none; }
+  html[data-shell="fullscreen"] .chrome-right { pointer-events: auto; min-width: 0; }
+  html[data-shell="fullscreen"] .btn-gear {
+    width: 40px; min-width: 40px; height: 40px; padding: 0;
+    font-size: 11px; letter-spacing: 0;
+  }
+  html[data-shell="fullscreen"] .lcd-well {
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--lcd3);
+  }
+  .settings, .ryoen-lb { touch-action: manipulation; }
 </style>
 </head>
 <body>
@@ -653,11 +761,57 @@
             <button type="button" class="settings-reset" id="setReset">恢復預設</button>
           </div>
         </div>
+        <button type="button" class="mode-fab" id="modeFab" aria-label="切換掌機版／全螢幕">
+  <span class="mode-fab-face" aria-hidden="true">
+    <svg class="ico-handheld" viewBox="0 0 18 18" width="18" height="18">
+      <rect x="4.2" y="1.2" width="9.6" height="15.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="6" y="3.2" width="6" height="5.4" fill="currentColor"/>
+      <path d="M9 11.2v3.2M7.4 12.8h3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/>
+    </svg>
+    <svg class="ico-fullscreen" viewBox="0 0 18 18" width="18" height="18">
+      <rect x="3.5" y="3.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M3.5 7.2V3.5H7.2M14.5 7.2V3.5H10.8M3.5 10.8v3.7H7.2M14.5 10.8v3.7H10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+    </svg>
+  </span>
+</button>
       </div>
     </div>
   </div>
 
-<script src="../../leaderboard/leaderboard.js"></script>
+<script>
+/* 鎖死手機瀏覽器縮放：雙指、iOS 手勢、連點放大、頁面拖動與長按放大鏡。 */
+(function () {
+  'use strict';
+  var ALLOW = 'input,textarea,select,[data-zoom-allow],.ryoen-lb,.settings,.panel,.settings-body,.ryoen-lb-body';
+  function allowed(el) {
+    try { return !!(el && el.closest && el.closest(ALLOW)); } catch (e) { return false; }
+  }
+  function block(e) { e.preventDefault(); }
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (type) {
+    document.addEventListener(type, block, { passive: false, capture: true });
+    window.addEventListener(type, block, { passive: false, capture: true });
+  });
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+    if (allowed(e.target)) return;
+    e.preventDefault();
+  }, { passive: false, capture: true });
+  var lastT = 0, lastX = 0, lastY = 0;
+  document.addEventListener('touchend', function (e) {
+    if (allowed(e.target)) return;
+    var t = e.changedTouches && e.changedTouches[0];
+    var x = t ? t.clientX : 0, y = t ? t.clientY : 0;
+    var now = Date.now();
+    if (now - lastT <= 350 && Math.abs(x - lastX) < 24 && Math.abs(y - lastY) < 24) e.preventDefault();
+    lastT = now; lastX = x; lastY = y;
+  }, { passive: false, capture: true });
+  document.addEventListener('dblclick', function (e) {
+    if (allowed(e.target)) return;
+    e.preventDefault();
+  }, { capture: true });
+})();
+</script>
+<script src="../leaderboard/leaderboard.js"></script>
 <script>
 (function () {
   'use strict';
@@ -670,6 +824,40 @@
   const STORE_HI = 'ryoen-boy-eryngii-hi';
   const STORE_MUTE = 'ryoen-boy-eryngii-mute';
   const STORE_CTRL = 'ryoen-boy-eryngii-ctrl';
+
+  const STORE_SHELL = 'ryoen-boy-eryngii-shell';
+  const SHELL_DEFAULT = 'handheld';
+  let shellMode = SHELL_DEFAULT;
+  try {
+    const v = localStorage.getItem(STORE_SHELL);
+    if (v === 'handheld' || v === 'fullscreen') shellMode = v;
+  } catch (e) {}
+
+  function updateModeFab() {
+    const fab = document.getElementById('modeFab');
+    if (!fab) return;
+    const fs = shellMode === 'fullscreen';
+    fab.setAttribute('aria-label', fs ? '目前全螢幕，點一下改掌機版' : '目前掌機版，點一下改全螢幕');
+    fab.title = fs ? '切換掌機版' : '切換全螢幕';
+  }
+  function applyShell(next, fromUser) {
+    next = next === 'fullscreen' ? 'fullscreen' : 'handheld';
+    const changed = next !== shellMode;
+    shellMode = next;
+    document.documentElement.setAttribute('data-shell', shellMode);
+    try { localStorage.setItem(STORE_SHELL, shellMode); } catch (e) {}
+    updateModeFab();
+    if (fromUser && changed && mode === 'play') togglePause();
+    window.dispatchEvent(new Event('resize'));
+  }
+  applyShell(shellMode, false);
+  const modeFab = document.getElementById('modeFab');
+  if (modeFab) modeFab.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    ensureAudio();
+    applyShell(shellMode === 'fullscreen' ? 'handheld' : 'fullscreen', true);
+  });
+
 
   const canvas = document.getElementById('lcd');
   const lcdWell = document.querySelector('.lcd-well');
@@ -2067,6 +2255,9 @@
     setBlink: function (t) { blinkT = t; render(); },
     showTitle: function () { closeSettings(); if (window.RyoenLB && window.RyoenLB.isOpen()) window.RyoenLB.close(); mode = 'title'; freeze = true; render(); },
     showSettings: function () { openSettings(); },
+    getShell: function () { return shellMode; },
+    setShell: function (m) { applyShell(m, false); render(); },
+    toggleShell: function () { applyShell(shellMode === 'fullscreen' ? 'handheld' : 'fullscreen', true); render(); },
     closeSettings: closeSettings,
     getCtrl: function () { return { size: ctrl.size, lift: ctrl.lift, hand: ctrl.hand }; },
     showOver: function (n) {
