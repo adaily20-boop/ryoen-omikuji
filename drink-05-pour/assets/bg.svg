@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="1688" viewBox="0 0 780 1688" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="bar" cx="62%" cy="0%" r="78%" gradientTransform="matrix(1 0 0 .34 0 0)">
+      <stop stop-color="#FF828C" stop-opacity=".105"/>
+      <stop offset="1" stop-color="#FF828C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="light" cx="95%" cy="0%" r="45%" gradientTransform="matrix(1 0 0 .3 0 0)">
+      <stop stop-color="#FFBC67" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#FFBC67" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#11060C" stop-opacity="0"/>
+      <stop offset=".32" stop-color="#11060C" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#11060C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bar)" d="M0 0h780v1688H0z"/>
+  <path fill="url(#light)" d="M0 0h780v1688H0z"/>
+  <path fill="url(#shade)" d="M0 0h780v1688H0z"/>
+</svg>

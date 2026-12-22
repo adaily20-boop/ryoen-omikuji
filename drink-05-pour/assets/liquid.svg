@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="282" viewBox="0 0 200 282" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="shine">
+      <stop offset=".2" stop-color="#FFF6EE" stop-opacity=".08"/>
+      <stop offset=".42" stop-color="#FFF6EE" stop-opacity="0"/>
+      <stop offset=".64" stop-color="#FFF6EE" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#FFC7A4" stop-opacity=".09"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0H200V282H0Z" fill="url(#shine)"/>
+</svg>

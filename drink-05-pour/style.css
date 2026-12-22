@@ -1,0 +1,414 @@
+/* game.js 會將 config.js 的 colors 逐一套到根元素。 */
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  --line: color-mix(in srgb, var(--primary) 38%, transparent);
+  --shade: rgb(0 0 0 / 35%);
+  --card: linear-gradient(180deg,
+    color-mix(in srgb, var(--surface) 92%, transparent),
+    color-mix(in srgb, var(--well) 94%, transparent));
+  --button: linear-gradient(180deg, var(--surface), var(--control));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* {
+  box-sizing: border-box;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body, h1, h2, p { margin: 0; }
+body {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 50% 28%,
+    color-mix(in srgb, var(--surface) 84%, var(--outside)), var(--outside) 72%);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+[hidden] { display: none !important; }
+button {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  font-weight: 800;
+  line-height: 1.18;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--button);
+  transition: transform .12s, filter .12s;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  button:hover { filter: brightness(1.16); }
+}
+button:active { transform: translateY(1px) scale(.98); filter: brightness(1.22); }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.big-btn {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+.primary {
+  color: var(--onPrimary);
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--primaryLight), var(--primary) 42%, var(--primaryDeep));
+}
+
+.game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  container-type: size;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--safe-top) env(safe-area-inset-right, 0px)
+    var(--safe-bottom) env(safe-area-inset-left, 0px);
+  background: var(--background);
+  overflow: hidden;
+}
+.background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.background { z-index: -1; }
+.toolbar {
+  display: grid;
+  grid-template-columns: 69px 1fr 52px 52px 65px;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--primary) 12%, transparent),
+    color-mix(in srgb, var(--background) 56%, transparent));
+}
+h1 { text-align: center; font-size: 16px; font-weight: 900; white-space: nowrap; }
+.toolbar button { background: var(--card); font-size: 13px; }
+.logo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 36px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.logo img { width: 100%; height: 36px; }
+.logo img:not([hidden]) + span { display: none; }
+
+/* 高度不足時只收縮酒杯區，保留標籤、按鍵及結果。 */
+.pour {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px 16px;
+}
+.pour > * { flex: none; min-width: 0; }
+.seg, .pour-stepper {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.seg button {
+  min-height: 48px;
+  color: var(--muted);
+  background: var(--control);
+}
+.seg .is-on {
+  color: var(--onPrimary);
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--primaryLight), var(--primary));
+}
+.pour-stepper { grid-template-columns: 56px 1fr 56px; align-items: center; gap: 8px; }
+.pour-stepper b { text-align: center; font-size: 22px; }
+.hint {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  word-break: keep-all;
+  line-break: strict;
+}
+.hint span { white-space: nowrap; }
+.pour-turn, .pour-chip {
+  text-align: center;
+  background: color-mix(in srgb, var(--player) 20%, transparent);
+}
+.pour-turn {
+  padding: 10px;
+  border-radius: 16px;
+  font-size: 20px;
+  line-height: 1.45;
+  font-weight: 900;
+  border: 1px solid var(--player);
+}
+.pour-chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-self: center;
+  max-width: 100%;
+}
+.pour-chips.two-rows { width: 274px; }
+.pour-chip {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--flash) 12%, transparent);
+  font-size: 13px;
+  font-weight: 800;
+  opacity: .7;
+}
+.pour-chip.is-current {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--flash), 0 0 16px var(--primary);
+}
+
+/* 圖層共用杯身的畫布比例，水位與裁切區都從完整畫布換算。 */
+.glass-space {
+  flex: 0 1 368px;
+  min-height: 0;
+  margin-top: 4px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.pour.has-bottle[data-phase="playing"] .glass-space { margin-top: 32px; }
+.glass-stage {
+  --fill: 0;
+  --heat: 0;
+  --liquid-height: calc(var(--fill) * (var(--bottom-y) - var(--rim-y)) * .01%);
+  position: relative;
+  width: min(230px, 72cqw, 100cqh * var(--aspect, .625));
+  aspect-ratio: var(--aspect, .625);
+  container-type: inline-size;
+  pointer-events: none;
+}
+.layer, .foam img, .bubble img, .splash img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.fallback { color: var(--flash); }
+img:not([hidden]) + .fallback { display: none; }
+.liquid-clip { clip-path: var(--clip); }
+.liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc((100 - var(--bottom-y)) * 1%);
+  height: var(--liquid-height);
+  overflow: hidden;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--flash) 55%, transparent),
+    color-mix(in srgb, var(--liquidTop) calc((1 - var(--heat)) * 100%), var(--liquidHot)),
+    var(--liquidBottom));
+}
+.liquid::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -40%;
+  width: 180%;
+  height: 22px;
+  background:
+    radial-gradient(ellipse at 30% 100%, color-mix(in srgb, var(--flash) 55%, transparent), transparent 60%),
+    radial-gradient(ellipse at 70% 100%, color-mix(in srgb, var(--foam) 40%, transparent), transparent 62%);
+  animation: pour-wave 1.15s linear infinite;
+}
+.foam {
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 10px;
+  opacity: .85;
+}
+.foam:not(.has-art) { border-radius: 50%; background: var(--foam); }
+.bubble {
+  position: absolute;
+  bottom: 8%;
+  width: 8px;
+  height: 8px;
+  animation: pour-bubble 1.6s ease-in infinite;
+}
+.bubble:not(.has-art) {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--flash) 55%, transparent);
+}
+.glass-pct {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18%;
+  text-align: center;
+  font-weight: 900;
+  font-size: clamp(14px, 11cqw, 22px);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 55%);
+}
+.bottle, .stream { display: none; position: absolute; }
+.has-bottle.is-pouring .bottle, .has-bottle.is-pouring .stream { display: block; }
+.bottle {
+  left: 57.6%;
+  bottom: calc(100% - var(--rim-y) * 1% + 3px);
+  width: 34%;
+  aspect-ratio: 100 / 62;
+}
+.stream {
+  left: 60%;
+  transform: translateX(-50%);
+  top: calc(var(--rim-y) * 1% - 6px);
+  bottom: calc((100 - var(--bottom-y)) * 1% + var(--liquid-height));
+  width: 2%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--foam), var(--liquidTop) 45%, var(--splash));
+  opacity: .8;
+}
+[data-art="dangerOverlay"] { opacity: 0; }
+.is-danger [data-art="dangerOverlay"] { opacity: var(--heat); }
+.is-danger .glass-stage {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--primary) 45%, transparent));
+}
+.is-critical .glass-stage { animation: pour-tense .35s ease-in-out infinite; }
+.is-overflow .liquid { filter: saturate(1.3); }
+.splash i {
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  top: calc((var(--rim-y) + 2) * 1%);
+  animation: pour-splash .7s ease-out forwards;
+}
+.splash i:not(.has-art) { border-radius: 50%; background: var(--splash); }
+
+@keyframes pour-wave { to { transform: translateX(18%); } }
+@keyframes pour-bubble {
+  from { opacity: .2; }
+  40% { opacity: .8; }
+  to { transform: translateY(-120px); opacity: 0; }
+}
+@keyframes pour-tense { 50% { transform: translateX(2px); } }
+@keyframes pour-splash {
+  to { transform: translate(var(--sx), var(--sy)); opacity: 0; }
+}
+.pour-hold.is-holding { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 45%, transparent); }
+.toast {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--toast) 92%, transparent);
+  border: 1px solid var(--line);
+  font-weight: 800;
+  text-align: center;
+}
+.pour-result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px var(--shade);
+  text-align: center;
+  background: var(--card);
+}
+.pour-result strong { font-size: 28px; line-height: 1.2; font-weight: 900; }
+.pour-result .hint { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  .liquid::before, .bubble, .is-critical .glass-stage { animation: none; }
+}
+
+dialog {
+  color: var(--ink);
+  padding: 18px 16px 16px;
+  width: min(366px, 100vw - 24px);
+  max-height: 82vh;
+  max-height: min(82dvh, 100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+  overflow: auto;
+  background: var(--modal);
+  border: 1px solid var(--line);
+  border-radius: 22px 22px 16px 16px;
+  box-shadow: 0 18px 48px var(--shade);
+}
+dialog::backdrop { background: rgb(6 3 4 / 62%); }
+dialog h2 { font-size: 22px; }
+dialog ol { padding-left: 1.2em; margin: 10px 0 14px; line-height: 1.55; }
+dialog li { line-break: strict; }
+dialog li + li { margin-top: 8px; }
+@media (max-width: 559px) {
+  dialog { margin: auto auto calc(12px + var(--safe-bottom)); }
+}
+
+/* 沿用前四款的桌機手機框。 */
+@media (min-width: 560px) {
+  body { padding: 22px 0; }
+  .game {
+    width: clamp(360px, calc(46.2dvh - 20px), 390px);
+    height: min(844px, 100dvh - 44px);
+    border-radius: 34px;
+    box-shadow: 0 0 0 1px var(--line), 0 0 0 7px var(--well),
+      0 0 0 8px color-mix(in srgb, var(--primary) 24%, var(--well)),
+      0 24px 80px 10px var(--shade);
+  }
+  .toolbar { padding-inline: 15px; }
+}
+@container (width < 375px) {
+  .toolbar { grid-template-columns: 64px 1fr 46px 46px 60px; gap: 5px; }
+}
+@container (width < 355px) {
+  .toolbar { grid-template-columns: 56px 1fr 44px 44px 56px; gap: 4px; }
+  .pour { padding-inline: 10px; }
+  .hint { font-size: 12px; }
+}
+@container (height < 720px) {
+  .toolbar { padding-block: 5px; }
+  .pour { gap: 6px; padding-block: 6px; }
+  .hint { margin-top: 2px; }
+  .big-btn { min-height: 48px; font-size: 17px; }
+  dialog { font-size: 15px; }
+}
+@container (height < 720px) {
+  .pour-turn { padding: 7px; font-size: 18px; }
+  .pour-chip { min-height: 28px; }
+  .pour-result { gap: 8px; padding: 10px; }
+  .pour-result strong { font-size: 24px; }
+  .toast { padding-block: 6px; }
+  dialog ol { line-height: 1.42; }
+  dialog li + li { margin-top: 5px; }
+}

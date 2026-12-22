@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" id="theme-color">
+  <title></title>
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <img class="background" data-art="bg" alt="" hidden>
+    <header class="toolbar">
+      <div class="logo">
+        <img data-art="logo" alt="" hidden>
+        <span data-text="logoAlt"></span>
+      </div>
+      <h1 data-text="title"></h1>
+      <button id="rules" data-text="rules" aria-haspopup="dialog" aria-controls="instructions"></button>
+      <button id="reset" data-text="reset"></button>
+      <button id="sound" aria-pressed="true"></button>
+    </header>
+
+    <div class="board pour" data-phase="setup">
+      <div class="seg" role="group">
+        <button data-mode="relay" data-testid="pour-relay" data-text="relay"></button>
+        <button data-mode="solo" data-testid="pour-solo" data-text="solo"></button>
+      </div>
+      <div class="pour-stepper">
+        <button id="minus" data-testid="pour-minus" data-text="minus"></button>
+        <b data-testid="pour-players" aria-live="polite"></b>
+        <button id="plus" data-testid="pour-plus" data-text="plus"></button>
+      </div>
+      <p class="hint solo-setup" data-text="soloSetup" hidden></p>
+      <button id="start" class="big-btn primary" data-testid="pour-start" data-text="start"></button>
+
+      <div class="pour-turn" data-testid="pour-turn" role="status" hidden></div>
+      <div class="pour-chips" hidden></div>
+      <div class="glass-space" hidden>
+        <div class="glass-stage">
+          <img class="layer" data-art="dangerOverlay" alt="" hidden>
+          <img class="layer" data-art="glass" alt="" hidden>
+          <svg class="layer fallback" viewBox="0 0 200 320" aria-hidden="true">
+            <path d="M40 18 H160 L138 300 H62 Z" fill="currentColor" fill-opacity=".04"
+              stroke="currentColor" stroke-opacity=".86" stroke-width="3"/>
+          </svg>
+          <div class="liquid-clip layer" aria-hidden="true">
+            <div class="liquid">
+              <img class="layer" data-art="liquid" alt="" hidden>
+              <div class="foam"><img data-art="foam" alt="" hidden></div>
+            </div>
+          </div>
+          <div class="bottle" aria-hidden="true">
+            <img class="layer" data-art="bottle" alt="" hidden>
+            <svg class="layer fallback" viewBox="0 0 100 62">
+              <path d="M4 51 L26 38 Q29 26 38 22 L80 2 L98 38 L56 58 Q47 62 35 55 L12 61Z"
+                fill="var(--liquidBottom)" stroke="var(--foam)" stroke-width="2"/>
+              <path d="M48 19 L66 53" stroke="var(--gold)" stroke-width="18"/>
+            </svg>
+          </div>
+          <div class="stream" aria-hidden="true"></div>
+          <img class="layer" data-art="glassFront" alt="" hidden>
+          <svg class="layer fallback" viewBox="0 0 200 320" aria-hidden="true">
+            <path d="M36 18 H164" stroke="var(--primary)" stroke-width="3" stroke-dasharray="5 4"/>
+            <path d="M52 28 L70 280" stroke="currentColor" stroke-opacity=".28" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div class="glass-pct" data-testid="pour-level"></div>
+          <div class="splash layer" aria-hidden="true" hidden></div>
+        </div>
+      </div>
+
+      <div class="toast" role="status" data-text="tooShort" hidden></div>
+      <button class="big-btn primary pour-hold" data-testid="pour-hold" hidden></button>
+      <p class="hint play-hint" hidden></p>
+      <div class="pour-result panel" data-testid="pour-result" hidden>
+        <strong role="status"></strong>
+        <p class="hint"></p>
+        <button class="big-btn primary" data-testid="pour-retry"></button>
+      </div>
+    </div>
+
+    <dialog id="instructions" aria-labelledby="rules-title">
+      <h2 id="rules-title" data-text="rulesTitle"></h2>
+      <ol></ol>
+      <form method="dialog"><button class="big-btn primary" data-text="close" autofocus></button></form>
+    </dialog>
+  </main>
+  <script src="config.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
