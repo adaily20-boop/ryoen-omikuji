@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="96" viewBox="0 0 216 96">
+  <defs>
+    <linearGradient id="cloth" x2="0" y2="1">
+      <stop stop-color="#FF9CA4"/>
+      <stop offset=".62" stop-color="#FF828C"/>
+      <stop offset="1" stop-color="#D95666"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#cloth)">
+    <path d="M0 0h68v68q0 21-20 21H20Q0 89 0 68Z"/>
+    <path d="M74 0h68v74q0 21-20 21H94q-20 0-20-21Z"/>
+    <path d="M148 0h68v68q0 21-20 21h-28q-20 0-20-21Z"/>
+  </g>
+  <g fill="#3A1117" font-family="PingFang TC,Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="46" font-weight="900" stroke="#3A1117" stroke-width="1.2" text-anchor="middle">
+    <text x="34" y="58">良</text>
+    <text x="108" y="61">緣</text>
+    <text x="182" y="58">社</text>
+  </g>
+</svg>

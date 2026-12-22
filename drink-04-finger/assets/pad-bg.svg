@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="724" height="1328" viewBox="0 0 724 1328" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="grain" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r=".85" fill="#FFF8F6" opacity=".048"/>
+      <circle cx="9" cy="9" r=".85" fill="#FFF8F6" opacity=".032"/>
+    </pattern>
+  </defs>
+  <rect width="724" height="1328" fill="url(#grain)"/>
+</svg>
