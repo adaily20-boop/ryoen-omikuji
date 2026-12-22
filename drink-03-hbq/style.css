@@ -1,0 +1,401 @@
+/* game.js 會將 config.js 的 colors 逐一套到根元素。 */
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  --line: color-mix(in srgb, var(--primary) 38%, transparent);
+  --shade: rgb(0 0 0 / 35%);
+  --card: linear-gradient(180deg,
+    color-mix(in srgb, var(--surface) 92%, transparent),
+    color-mix(in srgb, var(--well) 94%, transparent));
+  --button: linear-gradient(180deg, var(--surface), var(--control));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body, h1, h2, p { margin: 0; }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 50% 28%,
+    color-mix(in srgb, var(--surface) 84%, var(--outside)), var(--outside) 72%);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+img { display: block; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+[hidden] { display: none !important; }
+button {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  font-weight: 800;
+  line-height: 1.18;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--button);
+  transition: transform .12s, filter .12s;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  button:enabled:hover { filter: brightness(1.16); }
+}
+button:enabled:active { transform: translateY(1px) scale(.98); filter: brightness(1.22); }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.big-btn {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+.primary {
+  color: var(--onPrimary);
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--primaryLight), var(--primary) 42%, var(--primaryDeep));
+}
+
+.game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  container-type: size;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--safe-top) env(safe-area-inset-right, 0px)
+    var(--safe-bottom) env(safe-area-inset-left, 0px);
+  background: var(--background);
+  overflow: hidden;
+}
+.background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.toolbar {
+  display: grid;
+  grid-template-columns: 69px 1fr 52px 52px 65px;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--primary) 12%, transparent),
+    color-mix(in srgb, var(--background) 56%, transparent));
+}
+.logo { width: 100%; height: 36px; }
+h1 { text-align: center; font-size: 16px; font-weight: 900; white-space: nowrap; }
+.toolbar button { background: var(--card); font-size: 13px; white-space: nowrap; }
+.logo {
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.logo img { width: 100%; height: 36px; }
+.logo img:not([hidden]) + span, .arrow img:not([hidden]) + span { display: none; }
+.board {
+  --gap: 12px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: 10px 14px 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.board > * { flex: none; min-width: 0; }
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px var(--shade);
+}
+.hint, .bw-log p, dialog li {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+.hint { color: var(--muted); font-size: 13px; line-height: 1.45; text-wrap: balance; }
+.bw-role {
+  padding: 10px 8px;
+  border-radius: 16px;
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: .04em;
+  border: 1px solid transparent;
+}
+.bw-role[data-role="attack"] {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--attack);
+  border-color: var(--line);
+}
+.bw-role[data-role="defend"] {
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  color: var(--gold);
+  border-color: color-mix(in srgb, var(--amber) 40%, transparent);
+}
+
+/* 猜拳區的攻守插圖和手勢都是裝飾，拿掉後仍可直接讀字選拳。 */
+.matchup {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: clamp(12px, 29cqh - 158px, 115px);
+  gap: 2%;
+  background: radial-gradient(ellipse closest-side,
+    color-mix(in srgb, var(--primary) 10%, transparent), transparent);
+}
+.matchup img { width: 44%; height: min(42cqw, 21cqh, 176px); }
+.matchup:not([hidden]) + .bw-role { margin-top: 4px; }
+.bw-role[data-role="ready"] {
+  font-size: clamp(22px, 6.7cqw, 28px);
+  line-height: 1.25;
+  padding-block: 6px 0;
+  letter-spacing: .055em;
+}
+.notes { min-height: 55px; text-align: center; }
+.notes .hint { font-size: clamp(13px, 3.65cqw, 15px); }
+#moves { margin-top: 5px; color: var(--ink); font-weight: 700; }
+.bw-rps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.bw-rps button, .bw-dir {
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--keyTop), var(--control));
+  font-size: 18px;
+  font-weight: 900;
+}
+.bw-rps button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: clamp(92px, 14.4cqh, 128px);
+}
+.bw-rps img { width: 54px; height: 54px; }
+.bw-rps .picked {
+  opacity: 1;
+  border-color: var(--primary);
+  box-shadow: inset 0 0 16px var(--line);
+}
+
+/* 方向盤在對決、等待與結果階段都留在原處。 */
+.bw-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: ". up ." "left mid right" ". down .";
+  grid-auto-rows: 64px;
+  gap: 8px;
+  padding: 8px;
+  touch-action: none;
+}
+[data-dir="up"] { grid-area: up; }
+[data-dir="down"] { grid-area: down; }
+[data-dir="left"] { grid-area: left; }
+[data-dir="right"] { grid-area: right; }
+.bw-dir {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.bw-dir:disabled { opacity: 1; cursor: default; }
+.bw-mid {
+  grid-area: mid;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--center);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-weight: 900;
+  color: var(--primary);
+}
+.bw-mid img { position: absolute; width: 100%; height: 100%; }
+.arrow, .arrow img { display: block; width: 1em; height: 1em; }
+.arrow { line-height: 1; text-align: center; pointer-events: none; }
+.pad-hint { margin-top: 8px; }
+.bw-reveal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px 0 3px;
+  text-align: center;
+}
+.bw-reveal .hint { display: block; }
+.bw-arrow {
+  display: grid;
+  place-items: center;
+  font-size: 36px;
+  line-height: 1;
+  margin: 5px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bw-arrow { animation: bw-pop .35s ease; }
+  @keyframes bw-pop {
+    from { transform: scale(.6); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}
+.bw-actions { display: grid; gap: 8px; }
+.result { padding: 14px 10px; text-align: center; }
+.result strong {
+  display: block;
+  font-size: clamp(21px, 6.67cqw, 26px);
+  line-height: 1.4;
+  font-weight: 900;
+  word-break: keep-all;
+}
+.result .hint { margin-top: 8px; }
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stat, .bw-log p { background: color-mix(in srgb, var(--ink) 4%, transparent); border-radius: 12px; }
+.stat {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 64px;
+  gap: 5px;
+  border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.stat b { font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 12px; }
+.board .history {
+  flex: 0 1 auto;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bw-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 132px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.bw-log p { margin: 0; padding: 8px 10px; font-size: 13px; }
+.bw-log:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+dialog {
+  color: var(--ink);
+  padding: 18px 16px 16px;
+  width: min(366px, 100vw - 24px);
+  max-height: 82vh;
+  max-height: min(82dvh, 100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+  overflow: auto;
+  background: var(--modal);
+  border: 1px solid var(--line);
+  border-radius: 22px 22px 16px 16px;
+  box-shadow: 0 18px 48px var(--shade);
+}
+dialog::backdrop { background: rgb(6 3 4 / 62%); }
+dialog h2 { font-size: 22px; }
+dialog ol { padding-left: 1.2em; margin: 10px 0 14px; line-height: 1.55; }
+dialog li + li { margin-top: 8px; }
+@media (max-width: 559px) {
+  dialog { margin: auto auto calc(12px + var(--safe-bottom)); }
+}
+
+/* 桌機與 01 猜拳使用相同手機框。 */
+@media (min-width: 560px) {
+  body { padding: 22px 0; }
+  .game {
+    width: clamp(360px, calc(46.2dvh - 20px), 390px);
+    height: min(844px, 100dvh - 44px);
+    border-radius: 34px;
+    box-shadow: 0 0 0 1px var(--line), 0 0 0 7px var(--well),
+      0 0 0 8px color-mix(in srgb, var(--primary) 24%, var(--well)),
+      0 24px 80px 10px var(--shade);
+  }
+  .toolbar { padding-inline: 15px; }
+}
+
+@container (width < 355px) {
+  .toolbar { grid-template-columns: 56px 1fr 44px 44px 56px; gap: 4px; }
+  .board { padding-inline: 10px; }
+  .hint, .bw-log p { font-size: 12px; }
+}
+
+/* 先縮間距和留白，保留對決按鍵的觸控面積與最新一筆記錄。 */
+@container (height < 900px) {
+  .board:has(#back:not([hidden]))[data-phase="branch"] {
+    --gap: 7px;
+  }
+  .board:has(#back:not([hidden]))[data-phase="branch"] .pad-hint { margin-top: 0; }
+  .board:has(#back:not([hidden])) .result { padding-block: 9px; }
+}
+@container (height < 820px) {
+  .board { --gap: 8px; padding-block: 8px; }
+  .bw-pad { grid-auto-rows: clamp(48px, 15cqh - 58px, 62px); gap: 6px; padding: 6px; }
+  .pad-hint { margin-top: 0; }
+  .bw-reveal { padding-block: 3px; }
+  .bw-arrow { margin: 2px 0; font-size: 32px; }
+  .result { padding-block: 9px; }
+  .result .hint { margin-top: 4px; }
+  .big-btn { min-height: 50px; }
+  .stat { min-height: 54px; gap: 2px; }
+}
+@container (height < 720px) {
+  .toolbar { padding-block: 5px; }
+  .board, .board:has(#back:not([hidden]))[data-phase="branch"] {
+    --gap: 6px;
+    padding-block: 6px;
+  }
+  .bw-role { padding-block: 6px; }
+  .bw-rps button { gap: 4px; }
+  .bw-rps img { width: 46px; height: 46px; }
+  .notes { min-height: 50px; }
+  .bw-pad { grid-auto-rows: clamp(44px, 10cqh - 20px, 50px); gap: 5px; padding: 5px; }
+  .bw-reveal { padding-block: 2px; font-size: 14px; }
+  .bw-arrow { font-size: 28px; margin: 1px 0; }
+  .hint { font-size: 12px; }
+  .bw-actions { gap: 6px; }
+  .result, .board:has(#back:not([hidden])) .result { padding-block: 7px; }
+  .result strong { font-size: 22px; }
+  .result .hint { margin-top: 2px; }
+  .big-btn { min-height: 44px; font-size: 17px; }
+  .stat { min-height: 46px; gap: 2px; }
+  .stat b { font-size: 18px; }
+  .board .history { gap: 4px; min-height: 52px; }
+  .bw-log p { padding-block: 5px; }
+}
+@container (height < 660px) {
+  .board, .board:has(#back:not([hidden]))[data-phase="branch"] {
+    --gap: 4px;
+    padding-block: 4px;
+  }
+  .bw-actions { gap: 4px; }
+}

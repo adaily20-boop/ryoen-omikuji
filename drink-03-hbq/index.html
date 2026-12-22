@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" id="theme-color">
+  <title></title>
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <img class="background" data-art="bg" alt="" hidden>
+    <header class="toolbar">
+      <div class="logo">
+        <img data-art="logo" alt="" hidden>
+        <span data-text="logoAlt"></span>
+      </div>
+      <h1 data-text="title"></h1>
+      <button id="rules" data-text="rules" aria-haspopup="dialog" aria-controls="instructions"></button>
+      <button id="reset" data-text="reset"></button>
+      <button id="sound" aria-pressed="true"></button>
+    </header>
+
+    <div class="board" data-phase="rps">
+      <div class="matchup" aria-hidden="true">
+        <img data-art="roleAttack" alt="" hidden>
+        <img data-art="roleDefend" alt="" hidden>
+      </div>
+      <div class="bw-role" data-testid="bw-role" role="status"></div>
+      <div class="guess">
+        <div class="notes" role="status" aria-atomic="true">
+          <p class="hint" data-testid="bw-rps-note"></p>
+          <p class="hint" id="moves" hidden></p>
+        </div>
+        <div class="bw-rps">
+          <button data-move="scissors" data-testid="bw-scissors">
+            <img data-art="scissors" alt="" hidden><span></span>
+          </button>
+          <button data-move="rock" data-testid="bw-rock">
+            <img data-art="rock" alt="" hidden><span></span>
+          </button>
+          <button data-move="paper" data-testid="bw-paper">
+            <img data-art="paper" alt="" hidden><span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bw-pad panel" data-testid="bw-pad" hidden>
+        <button class="bw-dir" data-dir="up" data-testid="bw-up"></button>
+        <button class="bw-dir" data-dir="down" data-testid="bw-down"></button>
+        <button class="bw-dir" data-dir="left" data-testid="bw-left"></button>
+        <button class="bw-dir" data-dir="right" data-testid="bw-right"></button>
+        <div class="bw-mid">
+          <img data-art="padCenter" alt="" hidden>
+          <span></span>
+        </div>
+      </div>
+      <p class="hint pad-hint" data-text="padHint" hidden></p>
+
+      <div class="bw-reveal panel" data-testid="bw-reveal" role="status" aria-atomic="true" hidden>
+        <div id="player">
+          <span class="hint"></span><b class="bw-arrow" aria-hidden="true"></b><span></span>
+        </div>
+        <div id="opponent">
+          <span class="hint"></span><b class="bw-arrow" aria-hidden="true"></b><span></span>
+        </div>
+      </div>
+      <div class="bw-actions" hidden>
+        <div class="panel result" data-testid="bw-result" role="status">
+          <strong></strong>
+          <p class="hint"></p>
+        </div>
+        <button id="again" class="big-btn primary" data-text="again" data-testid="bw-again"></button>
+        <button id="continue" class="big-btn primary" data-text="continueSame" data-testid="bw-continue"></button>
+        <button id="back" class="big-btn" data-text="back" data-testid="bw-rps-again"></button>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><b id="me"></b><span data-text="me"></span></div>
+        <div class="stat"><b id="them"></b><span data-text="them"></span></div>
+      </div>
+      <section class="history" aria-labelledby="log-title" hidden>
+        <h2 class="hint" id="log-title" data-text="logTitle"></h2>
+        <div class="bw-log" data-testid="bw-log" tabindex="0"></div>
+      </section>
+    </div>
+
+    <dialog id="instructions" aria-labelledby="rules-title">
+      <h2 id="rules-title" data-text="rulesTitle"></h2>
+      <ol></ol>
+      <form method="dialog"><button class="big-btn primary" data-text="close" autofocus></button></form>
+    </dialog>
+  </main>
+  <script src="config.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
