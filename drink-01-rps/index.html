@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" id="theme-color">
+  <title></title>
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <img class="background" data-art="bg" alt="">
+    <header class="toolbar">
+      <img class="logo" data-art="logo" alt="">
+      <h1 data-text="title"></h1>
+      <button id="rules" data-text="rules" aria-haspopup="dialog" aria-controls="instructions"></button>
+      <button id="reset" data-text="reset"></button>
+      <button id="sound" aria-pressed="true"></button>
+    </header>
+
+    <div class="board">
+      <div class="modes" role="group" data-label="difficulty">
+        <button data-mode="easy"><strong></strong><span></span></button>
+        <button data-mode="normal"><strong></strong><span></span></button>
+        <button data-mode="hard"><strong></strong><span></span></button>
+      </div>
+      <p class="mode-hint" aria-live="polite"></p>
+
+      <div class="arena">
+        <div class="side">
+          <span data-text="player"></span>
+          <div class="hand"><img id="player" alt=""></div>
+        </div>
+        <strong class="versus" data-text="versus"></strong>
+        <div class="side">
+          <span data-text="opponent"></span>
+          <div class="hand"><img id="opponent" alt=""></div>
+        </div>
+      </div>
+
+      <div class="result" data-state="ready" role="status" aria-atomic="true">
+        <div class="headline">
+          <img class="badge" alt="" hidden>
+          <h2></h2>
+        </div>
+        <p></p>
+      </div>
+
+      <div class="choices" role="group" data-label="choose">
+        <button data-move="scissors">
+          <img data-art="scissors" alt=""><span></span>
+        </button>
+        <button data-move="rock">
+          <img data-art="rock" alt=""><span></span>
+        </button>
+        <button data-move="paper">
+          <img data-art="paper" alt=""><span></span>
+        </button>
+      </div>
+
+      <section data-label="stats">
+        <dl class="scores">
+          <div><dt data-text="wins"></dt><dd id="wins"></dd></div>
+          <div><dt data-text="losses"></dt><dd id="losses"></dd></div>
+          <div><dt data-text="draws"></dt><dd id="draws"></dd></div>
+          <div><dt data-text="streak"></dt><dd id="streak"></dd></div>
+        </dl>
+        <p class="best"><span data-text="best"></span> <span id="best"></span></p>
+      </section>
+    </div>
+
+    <dialog id="instructions" aria-labelledby="rules-title">
+      <h2 id="rules-title" data-text="rulesTitle"></h2>
+      <ol></ol>
+      <p data-text="reminder"></p>
+      <form method="dialog"><button data-text="close" autofocus></button></form>
+    </dialog>
+  </main>
+  <script src="config.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
