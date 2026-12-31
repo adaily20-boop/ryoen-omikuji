@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" id="theme-color">
+  <title></title>
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <img class="background" data-art="bg" alt="" hidden>
+    <header class="toolbar">
+      <div class="logo">
+        <img data-art="logo" alt="" hidden>
+        <span data-text="logoAlt"></span>
+      </div>
+      <h1 data-text="title"></h1>
+      <button id="rules" data-text="rules" aria-haspopup="dialog" aria-controls="instructions"></button>
+      <button id="reset" data-text="reset"></button>
+      <button id="sound" aria-pressed="true"></button>
+    </header>
+
+    <div class="board tod" data-phase="idle">
+      <div class="tod-toolbar">
+        <div class="seg" role="group">
+          <button data-level="easy" data-testid="tod-level-easy" data-text="levelEasy"></button>
+          <button data-level="spicy" data-testid="tod-level-spicy" data-text="levelSpicy"></button>
+        </div>
+        <button id="sim" class="btn" data-testid="tod-sim"></button>
+      </div>
+
+      <div class="tip-pad" data-testid="tod-pad">
+        <img class="pad-bg" data-art="padBg" alt="" hidden>
+        <div class="tip-empty"></div>
+        <div class="tip-beam" aria-hidden="true" hidden>
+          <img data-art="scanBeam" alt="" hidden>
+        </div>
+        <div class="tip-count" data-testid="tod-count" hidden></div>
+      </div>
+      <p class="hint" role="status"></p>
+      <p class="tod-banner" data-testid="tod-result" role="status" hidden></p>
+
+      <div class="tod-choice" data-testid="tod-choice" hidden>
+        <button id="truth" class="big-btn truth-btn" data-testid="tod-truth" data-text="truth"></button>
+        <button id="dare" class="big-btn dare-btn" data-testid="tod-dare" data-text="dare"></button>
+      </div>
+
+      <article class="tod-card" data-testid="tod-card" hidden>
+        <img class="card-art" data-art="cardTruth" alt="" hidden>
+        <img class="card-art" data-art="cardDare" alt="" hidden>
+        <p class="card-kind" data-testid="tod-card-kind"></p>
+        <p class="card-prompt" data-testid="tod-card-prompt"></p>
+        <p class="card-penalty" data-testid="tod-card-penalty"></p>
+      </article>
+      <button id="again" class="big-btn primary" data-testid="tod-again" data-text="again" hidden></button>
+      <p class="drink-note" data-text="drinkNote"></p>
+    </div>
+
+    <dialog id="instructions" aria-labelledby="rules-title">
+      <h2 id="rules-title" data-text="rulesTitle"></h2>
+      <ol></ol>
+      <form method="dialog"><button class="big-btn primary" data-text="close" autofocus></button></form>
+    </dialog>
+  </main>
+  <script src="config.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

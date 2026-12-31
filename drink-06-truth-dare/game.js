@@ -1,0 +1,590 @@
+(() => {
+  "use strict";
+
+  const config = window.GAME_CONFIG;
+  const { text, colors, assets } = config;
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => document.querySelectorAll(selector);
+  const board = $(".board");
+  const pad = $(".tip-pad");
+  const empty = $(".tip-empty");
+  const count = $(".tip-count");
+  const beam = $(".tip-beam");
+  const hint = $(".hint");
+  const banner = $(".tod-banner");
+  const choice = $(".tod-choice");
+  const card = $(".tod-card");
+  const cardKind = $(".card-kind");
+  const cardPrompt = $(".card-prompt");
+  const cardPenalty = $(".card-penalty");
+  const again = $("#again");
+  const dialog = $("#instructions");
+
+  const sources = {};
+  function showArt(img, key) {
+    img.dataset.art = key;
+    img.hidden = !sources[key];
+    if (sources[key]) img.src = sources[key];
+    else img.removeAttribute("src");
+  }
+
+  function updateArt(key) {
+    $$('img[data-art="' + key + '"]').forEach(img => showArt(img, key));
+  }
+
+  function loadArt() {
+    const icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+      '<rect width="32" height="32" rx="7" fill="' + colors.background + '"/>' +
+      '<circle cx="16" cy="16" r="10" fill="none" stroke="' + colors.primary + '" stroke-width="3"/></svg>';
+    $("#favicon").href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(icon);
+    for (const [key, path] of Object.entries(assets)) {
+      if (!path) continue;
+      const probe = new Image();
+      probe.onload = () => {
+        if (key === "favicon") $("#favicon").href = path;
+        else {
+          sources[key] = path;
+          updateArt(key);
+        }
+      };
+      probe.onerror = () => { delete sources[key]; };
+      probe.src = path;
+    }
+    document.addEventListener("error", event => {
+      const key = event.target.dataset?.art;
+      if (!key || !sources[key]) return;
+      delete sources[key];
+      updateArt(key);
+    }, true);
+  }
+
+  const simKey = "liangyuan-tod-sim";
+  const soundKey = "liangyuan-muted";
+  const levelKey = "liangyuan-tod-level";
+  function readBool(key, fallback) {
+    try {
+      const value = window.localStorage.getItem(key);
+      if (value === "1") return true;
+      if (value === "0") return false;
+    } catch { /* 本機或隱私模式可能拒絕儲存 */ }
+    return fallback;
+  }
+
+  function writeBool(key, value) {
+    try { window.localStorage.setItem(key, value ? "1" : "0"); }
+    catch { /* 保留本頁設定 */ }
+  }
+
+  function readLevel() {
+    try {
+      const value = window.localStorage.getItem(levelKey);
+      if (value === "easy" || value === "spicy") return value;
+    } catch { /* 本機或隱私模式可能拒絕儲存 */ }
+    return config.defaultLevel === "spicy" ? "spicy" : "easy";
+  }
+
+  function writeLevel(value) {
+    try { window.localStorage.setItem(levelKey, value); }
+    catch { /* 保留本頁設定 */ }
+  }
+
+  let sim = readBool(simKey, config.simDefault);
+  let soundEnabled = !readBool(soundKey, !config.soundDefault);
+  let level = readLevel();
+  let audio;
+
+  function resumeAudio() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!soundEnabled || !Context) return;
+    try {
+      if (!audio) audio = new Context();
+      if (audio.state === "suspended") audio.resume().catch(() => {});
+    } catch { /* 不支援 Web Audio 時仍可遊玩 */ }
+  }
+
+  function play(name) {
+    if (!soundEnabled) return;
+    resumeAudio();
+    if (!audio) return;
+    try {
+      const [freq, duration, type, volume, endFreq] = config.tones[name];
+      const now = audio.currentTime;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audio.destination);
+      osc.start(now);
+      osc.stop(now + duration + .03);
+    } catch { /* 音效失敗不影響遊戲 */ }
+  }
+
+  function feedback(name) {
+    play(name);
+    try { navigator.vibrate?.(config.vibrations[name]); }
+    catch { /* 裝置不支援震動時略過 */ }
+  }
+
+  function renderControls() {
+    $("#sound").textContent = soundEnabled ? text.soundOn : text.soundOff;
+    $("#sound").setAttribute("aria-pressed", String(soundEnabled));
+    $("#sim").textContent = sim ? text.simOn : text.simOff;
+    $("#sim").classList.toggle("primary", sim);
+    $("#sim").setAttribute("aria-pressed", String(sim));
+    $$("[data-level]").forEach(button => {
+      const on = button.dataset.level === level;
+      button.classList.toggle("is-on", on);
+      button.setAttribute("aria-pressed", String(on));
+    });
+    empty.replaceChildren();
+    for (const sentence of (sim ? text.emptySim : text.emptyTouch).match(/[^。]+。?/g) || []) {
+      const line = document.createElement("span");
+      line.textContent = sentence;
+      empty.append(line);
+    }
+  }
+
+  const fingers = new Map();
+  const used = { truth: new Set(), dare: new Set() };
+  let nextNumber = 1;
+  let lastTouchAt = -Infinity;
+  let phase = "idle";
+  let winner = null;
+  let drawn = null;
+  let frame, timer, settleTimer;
+  let hot = null;
+  let overflow = false;
+
+  function pick(items) {
+    return items[Math.floor(Math.random() * items.length)];
+  }
+
+  function randInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  function clamp(value, size) {
+    const inset = Math.min(config.inset, size / 2);
+    return Math.min(size - inset, Math.max(inset, value));
+  }
+
+  function localPoint(event) {
+    const rect = pad.getBoundingClientRect();
+    return {
+      x: clamp(event.clientX - rect.left, rect.width),
+      y: clamp(event.clientY - rect.top, rect.height)
+    };
+  }
+
+  function position(finger, x, y) {
+    finger.x = x;
+    finger.y = y;
+    finger.el.style.left = x + "px";
+    finger.el.style.top = y + "px";
+  }
+
+  function fitFingers() {
+    const rect = pad.getBoundingClientRect();
+    for (const f of fingers.values()) {
+      position(f, clamp(f.x, rect.width), clamp(f.y, rect.height));
+    }
+  }
+
+  function locked() {
+    return phase === "scan" || phase === "choose" || phase === "card";
+  }
+
+  function render() {
+    const revealed = phase === "choose" || phase === "card";
+    board.dataset.phase = phase;
+    board.dataset.kind = drawn?.kind || "";
+    pad.classList.toggle("is-scan", phase === "scan");
+    empty.hidden = fingers.size !== 0;
+    count.hidden = phase !== "countdown";
+    beam.hidden = phase !== "scan";
+    let suffix = "";
+    if (phase === "settle") suffix = text.settling;
+    else if (phase === "countdown") suffix = text.counting;
+    else if (phase === "scan") suffix = text.scanning;
+    hint.textContent = overflow ? text.full :
+      text.count.replaceAll("{n}", String(fingers.size)) + suffix;
+    const showWinner = revealed && winner && fingers.has(winner.id);
+    banner.hidden = !revealed;
+    banner.textContent = revealed && winner ? text.winner.replaceAll("{n}", String(winner.n)) : "";
+    choice.hidden = phase !== "choose";
+    card.hidden = phase !== "card";
+    again.hidden = phase !== "card";
+    if (phase === "card" && drawn) {
+      cardKind.textContent = drawn.kind === "truth" ? text.cardTruth : text.cardDare;
+      cardPrompt.textContent = drawn.prompt;
+      cardPenalty.textContent = text.penalty.replaceAll("{n}", String(drawn.penalty));
+      $$(".card-art").forEach(img => {
+        img.hidden = img.dataset.art !== (drawn.kind === "truth" ? "cardTruth" : "cardDare") || !sources[img.dataset.art];
+      });
+    }
+    for (const f of fingers.values()) {
+      const won = showWinner && f.id === winner.id;
+      f.el.classList.toggle("is-winner", won);
+      f.el.classList.toggle("is-out", revealed && !won);
+    }
+  }
+
+  function stopTimers() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    clearTimeout(settleTimer);
+  }
+
+  function idle() {
+    stopTimers();
+    phase = "idle";
+    count.textContent = config.countdownSec;
+    winner = null;
+    drawn = null;
+    hot = null;
+  }
+
+  function beginScan() {
+    const ids = [...fingers.keys()];
+    const id = pick(ids);
+    winner = { id, n: fingers.get(id).n };
+    phase = "scan";
+    render();
+    const start = performance.now();
+    const stepMs = config.scanMs / config.hopSteps;
+    let step = 0;
+
+    function hop() {
+      step += 1;
+      let hopId = ids[Math.floor(Math.random() * ids.length)];
+      if (step / config.hopSteps >= config.lockAt) hopId = winner.id;
+      hot?.classList.remove("is-hot");
+      const finger = fingers.get(hopId);
+      if (finger) {
+        hot = finger.el;
+        hot.classList.add("is-hot");
+      }
+      if (step % 2 === 0) play("tick");
+      if (step < config.hopSteps) {
+        timer = setTimeout(hop, start + (step + 1) * stepMs - performance.now());
+        return;
+      }
+      hot?.classList.remove("is-hot");
+      hot = null;
+      phase = "choose";
+      feedback("lock");
+      removeFingers([...fingers.values()].filter(f => f.released));
+      fitFingers();
+      render();
+    }
+    timer = setTimeout(hop, stepMs);
+  }
+
+  function countdown() {
+    phase = "countdown";
+    winner = null;
+    drawn = null;
+    let last = config.countdownSec;
+    count.textContent = last;
+    const end = performance.now() + last * 1000;
+    function update(now) {
+      const remain = Math.min(last, Math.ceil(Math.max(0, end - now) / 1000));
+      if (remain !== last) {
+        last = remain;
+        count.textContent = Math.max(1, remain);
+        feedback("tick");
+      }
+      if (remain === 0) beginScan();
+      else frame = requestAnimationFrame(update);
+    }
+    frame = requestAnimationFrame(update);
+    render();
+  }
+
+  function readyCount() {
+    return fingers.size >= config.minFingers && fingers.size <= config.maxFingers;
+  }
+
+  function armRound() {
+    stopTimers();
+    if (!readyCount()) {
+      idle();
+      render();
+      return;
+    }
+    phase = "settle";
+    winner = null;
+    drawn = null;
+    render();
+    settleTimer = setTimeout(() => {
+      if (readyCount() && !locked()) countdown();
+    }, config.settleMs);
+  }
+
+  function addFinger(id, type, point) {
+    if (fingers.has(id) || locked()) return;
+    if (fingers.size >= config.maxFingers) {
+      overflow = true;
+      render();
+      return;
+    }
+    overflow = false;
+    const n = nextNumber++;
+    const color = config.fingerColors[(n - 1) % config.fingerColors.length];
+    const el = document.createElement("div");
+    el.className = "finger";
+    el.dataset.testid = "tod-finger-" + n;
+    el.style.setProperty("--ring", color.ring);
+    el.style.setProperty("--number", color.ink);
+    el.style.animationDelay = n * 80 + "ms";
+    el.textContent = n;
+    for (const key of ["fingerRing", "winnerMark"]) {
+      const img = new Image();
+      img.alt = "";
+      showArt(img, key);
+      el.append(img);
+    }
+    const finger = { id, type, el, n };
+    fingers.set(id, finger);
+    position(finger, point.x, point.y);
+    pad.append(el);
+    armRound();
+    feedback("tap");
+  }
+
+  function removeFingers(leaving) {
+    if (phase === "scan") {
+      for (const f of leaving) f.released = true;
+      return;
+    }
+    if (phase === "choose" || phase === "card") return;
+    for (const f of leaving) {
+      fingers.delete(f.id);
+      f.el.remove();
+    }
+    overflow = fingers.size > config.maxFingers;
+    armRound();
+  }
+
+  function fill(template, values) {
+    return template.replaceAll(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
+  }
+
+  function drawCard(kind) {
+    const bank = config.banks[level][kind];
+    const unused = bank.map((_, i) => i).filter(i => !used[kind].has(i));
+    if (!unused.length) used[kind].clear();
+    const pool = unused.length ? unused : bank.map((_, i) => i);
+    const index = pick(pool);
+    used[kind].add(index);
+    const item = bank[index];
+    const drinks = randInt(config.drinkMin, config.drinkMax);
+    const side = pick(["左邊", "右邊"]);
+    const prompt = typeof item === "string" ? item : fill(item.text, {
+      n: String(drinks),
+      side
+    });
+    const isDrink = item && item.kind === "drink";
+    const penalty = isDrink ? drinks : config.penaltyCups[level];
+    drawn = { kind, prompt, penalty };
+    phase = "card";
+    feedback("card");
+    render();
+  }
+
+  function nextRound() {
+    idle();
+    overflow = false;
+    for (const f of fingers.values()) {
+      f.el.remove();
+      if (f.type !== "mouse" && pad.hasPointerCapture?.(f.id)) pad.releasePointerCapture(f.id);
+    }
+    fingers.clear();
+    nextNumber = 1;
+    render();
+    feedback("tap");
+  }
+
+  function clearRound() {
+    idle();
+    overflow = false;
+    for (const f of fingers.values()) {
+      f.el.remove();
+      if (f.type !== "mouse" && pad.hasPointerCapture?.(f.id)) pad.releasePointerCapture(f.id);
+    }
+    fingers.clear();
+    render();
+  }
+
+  function reset() {
+    if (dialog.open) dialog.close();
+    clearRound();
+    nextNumber = 1;
+    used.truth.clear();
+    used.dare.clear();
+    feedback("tap");
+  }
+
+  function toggleSim() {
+    sim = !sim;
+    writeBool(simKey, sim);
+    renderControls();
+    if (!sim) removeFingers([...fingers.values()].filter(f => f.type === "mouse"));
+    play("tap");
+  }
+
+  function onDown(event) {
+    event.preventDefault();
+    const { pointerType, pointerId } = event;
+    if (locked() || dialog.open) return;
+    const point = localPoint(event);
+    if (pointerType === "mouse") {
+      if (!sim || performance.now() - lastTouchAt < config.mouseGuardMs) return;
+      const hit = [...fingers.values()].find(f =>
+        Math.hypot(f.x - point.x, f.y - point.y) <= config.hitRadius);
+      if (hit) {
+        removeFingers([hit]);
+        play("tap");
+      } else addFinger("sim-" + nextNumber, "mouse", point);
+      return;
+    }
+    if (pointerType !== "touch" && pointerType !== "pen") return;
+    try { pad.setPointerCapture(pointerId); }
+    catch { /* 視窗也會接收放手與取消事件 */ }
+    addFinger(pointerId, pointerType, point);
+  }
+
+  function onMove(event) {
+    if (event.pointerType === "mouse") return;
+    const f = fingers.get(event.pointerId);
+    if (!f || f.released) return;
+    const point = localPoint(event);
+    position(f, point.x, point.y);
+  }
+
+  function onUp(event) {
+    if (event.pointerType === "mouse") return;
+    const f = fingers.get(event.pointerId);
+    if (!f || f.released) return;
+    lastTouchAt = performance.now();
+    removeFingers([f]);
+  }
+
+  function onTouchStart(event) {
+    if (pad.contains(event.target)) {
+      event.preventDefault();
+      for (const touch of event.changedTouches) {
+        const { x, y } = localPoint(touch);
+        let nearest;
+        let distance = Infinity;
+        for (const f of fingers.values()) {
+          if (f.type !== "touch" || f.touchId != null || f.released) continue;
+          const d = Math.hypot(f.x - x, f.y - y);
+          if (d < distance) {
+            nearest = f;
+            distance = d;
+          }
+        }
+        if (nearest) nearest.touchId = touch.identifier;
+      }
+    } else if (event.touches.length > 1 && !event.target.closest("button")) {
+      event.preventDefault();
+    }
+  }
+
+  function onTouchCancel(event) {
+    lastTouchAt = performance.now();
+    const changed = new Set(Array.from(event.changedTouches, t => t.identifier));
+    const active = new Set(Array.from(event.touches, t => t.identifier));
+    const leaving = [...fingers.values()].filter(f => {
+      if (f.type !== "touch" || f.released) return false;
+      const id = f.touchId ?? f.id;
+      return changed.has(id) || (!changed.size && !active.has(id));
+    });
+    if (leaving.length) removeFingers(leaving);
+  }
+
+  function bindPad() {
+    window.addEventListener("pointerdown", event => {
+      if (event.pointerType === "touch" || event.pointerType === "pen") lastTouchAt = performance.now();
+      resumeAudio();
+    }, { capture: true });
+    pad.addEventListener("pointerdown", onDown, { passive: false });
+    pad.addEventListener("pointermove", onMove);
+    for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      window.addEventListener(name, onUp, { capture: true });
+    }
+    document.addEventListener("touchstart", onTouchStart, { passive: false });
+    document.addEventListener("touchcancel", onTouchCancel);
+    for (const name of ["touchmove", "gesturestart", "gesturechange", "gestureend",
+      "contextmenu", "selectstart", "dblclick"]) {
+      document.addEventListener(name, event => event.preventDefault(), { passive: false });
+    }
+    window.addEventListener("blur", () => {
+      if (!locked()) clearRound();
+    });
+    window.addEventListener("pagehide", clearRound);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && !locked()) clearRound();
+    });
+    if (window.ResizeObserver) new ResizeObserver(fitFingers).observe(pad);
+    else window.addEventListener("resize", fitFingers);
+  }
+
+  function init() {
+    document.title = text.pageTitle;
+    $("#theme-color").content = colors.background;
+    for (const [key, value] of Object.entries(colors)) {
+      document.documentElement.style.setProperty("--" + key, value);
+    }
+    $$("[data-text]").forEach(el => { el.textContent = text[el.dataset.text]; });
+    $(".logo img").alt = text.logoAlt;
+    $(".seg").setAttribute("aria-label", text.levelLabel);
+    for (const line of text.rulesLines) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      $("dialog ol").append(li);
+    }
+    $("#rules").addEventListener("click", () => {
+      feedback("tap");
+      dialog.showModal();
+    });
+    dialog.addEventListener("click", event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+    $("#reset").addEventListener("click", reset);
+    $("#sound").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      writeBool(soundKey, !soundEnabled);
+      renderControls();
+      if (soundEnabled) feedback("tap");
+    });
+    $$("[data-level]").forEach(button => {
+      button.addEventListener("click", () => {
+        level = button.dataset.level;
+        writeLevel(level);
+        renderControls();
+        play("tap");
+      });
+    });
+    $("#sim").addEventListener("click", toggleSim);
+    $("#truth").addEventListener("click", () => drawCard("truth"));
+    $("#dare").addEventListener("click", () => drawCard("dare"));
+    again.addEventListener("click", nextRound);
+    bindPad();
+    loadArt();
+    renderControls();
+    idle();
+    render();
+  }
+
+  init();
+})();
