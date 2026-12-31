@@ -8,7 +8,12 @@
   const board = $(".board");
   const pad = $(".tip-pad");
   const empty = $(".tip-empty");
-  const count = $(".tip-count");
+  const countBox = $(".tip-count");
+  const count = $(".tip-count b");
+  const game = $(".game");
+  const cover = $(".cover");
+  const playScreen = $(".play-screen");
+  const track = $("#player-track");
   const beam = $(".tip-beam");
   const hint = $(".hint");
   const banner = $(".tod-banner");
@@ -91,6 +96,7 @@
   let sim = readBool(simKey, config.simDefault);
   let soundEnabled = !readBool(soundKey, !config.soundDefault);
   let level = readLevel();
+  let players = config.defaultPlayers;
   let audio;
 
   function resumeAudio() {
@@ -136,14 +142,15 @@
     $("#sim").textContent = sim ? text.simOn : text.simOff;
     $("#sim").classList.toggle("primary", sim);
     $("#sim").setAttribute("aria-pressed", String(sim));
-    $$("[data-level]").forEach(button => {
+    $$(".seg [data-level]").forEach(button => {
       const on = button.dataset.level === level;
       button.classList.toggle("is-on", on);
       button.setAttribute("aria-pressed", String(on));
       button.disabled = phase === "scan" || phase === "card";
     });
     empty.replaceChildren();
-    for (const sentence of (sim ? text.emptySim : text.emptyTouch).match(/[^。]+。?/g) || []) {
+    const prompt = (sim ? text.emptySim : text.emptyTouch).replaceAll("{n}", String(players));
+    for (const sentence of prompt.match(/[^。]+。?/g) || []) {
       const line = document.createElement("span");
       line.textContent = sentence;
       empty.append(line);
@@ -208,16 +215,21 @@
     const revealed = phase === "choose" || phase === "card";
     board.dataset.phase = phase;
     board.dataset.kind = drawn?.kind || "";
+    board.dataset.level = level;
     pad.classList.toggle("is-scan", phase === "scan");
     empty.hidden = fingers.size !== 0;
-    count.hidden = phase !== "countdown";
-    beam.hidden = phase !== "scan";
+    countBox.hidden = phase !== "countdown";
+    if (beam) beam.hidden = phase !== "scan";
     let suffix = "";
     if (phase === "settle") suffix = text.settling;
     else if (phase === "countdown") suffix = text.counting;
     else if (phase === "scan") suffix = text.scanning;
-    hint.textContent = overflow ? text.full :
-      text.count.replaceAll("{n}", String(fingers.size)) + suffix;
+    if (overflow) hint.textContent = text.full.replaceAll("{n}", String(players));
+    else if (fingers.size > 0 && fingers.size < players) {
+      hint.textContent = text.needMore.replaceAll("{n}", String(players - fingers.size));
+    } else {
+      hint.textContent = text.count.replaceAll("{n}", String(fingers.size)) + suffix;
+    }
     const showWinner = revealed && winner && fingers.has(winner.id);
     banner.hidden = !revealed;
     banner.textContent = revealed && winner ? text.winner.replaceAll("{n}", String(winner.n)) : "";
@@ -314,7 +326,7 @@
   }
 
   function readyCount() {
-    return fingers.size >= config.minFingers && fingers.size <= config.maxFingers;
+    return fingers.size === players;
   }
 
   function armRound() {
@@ -335,7 +347,7 @@
 
   function addFinger(id, type, point) {
     if (fingers.has(id) || locked()) return;
-    if (fingers.size >= config.maxFingers) {
+    if (fingers.size >= players) {
       overflow = true;
       render();
       return;
@@ -349,13 +361,11 @@
     el.style.setProperty("--ring", color.ring);
     el.style.setProperty("--number", color.ink);
     el.style.animationDelay = n * 80 + "ms";
-    el.textContent = n;
-    for (const key of ["fingerRing", "winnerMark"]) {
-      const img = new Image();
-      img.alt = "";
-      showArt(img, key);
-      el.append(img);
-    }
+    const badge = document.createElement("span");
+    badge.textContent = n;
+    el.append(badge);
+    el.insertAdjacentHTML("beforeend",
+      '<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M6 12 L18 22 L30 6 L42 22 L54 12 L49 34 L11 34 Z" fill="#FFD89A" stroke="#6a3a12" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="22" r="3.4" fill="#FF828C"/></svg>');
     const finger = { id, type, el, n };
     fingers.set(id, finger);
     position(finger, point.x, point.y);
@@ -374,7 +384,7 @@
       fingers.delete(f.id);
       f.el.remove();
     }
-    overflow = fingers.size > config.maxFingers;
+    overflow = fingers.size > players;
     armRound();
   }
 
@@ -531,7 +541,11 @@
     }
     document.addEventListener("touchstart", onTouchStart, { passive: false });
     document.addEventListener("touchcancel", onTouchCancel);
-    for (const name of ["touchmove", "gesturestart", "gesturechange", "gestureend",
+    document.addEventListener("touchmove", event => {
+      if (event.target.closest?.(".player-track")) return;
+      event.preventDefault();
+    }, { passive: false });
+    for (const name of ["gesturestart", "gesturechange", "gestureend",
       "contextmenu", "selectstart", "dblclick"]) {
       document.addEventListener(name, event => event.preventDefault(), { passive: false });
     }
@@ -546,6 +560,74 @@
     else window.addEventListener("resize", fitFingers);
   }
 
+  function setPlayers(next, scroll) {
+    players = Math.min(config.maxFingers, Math.max(config.minFingers, next));
+    track.querySelectorAll("button").forEach(button => {
+      button.classList.toggle("is-on", Number(button.dataset.players) === players);
+    });
+    if (scroll) {
+      track.querySelector('[data-players="' + players + '"]')
+        ?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    }
+    renderControls();
+  }
+
+  function nearestPlayers() {
+    const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
+    let best = players;
+    let distance = Infinity;
+    track.querySelectorAll("button").forEach(button => {
+      const rect = button.getBoundingClientRect();
+      const d = Math.abs(rect.left + rect.width / 2 - mid);
+      if (d < distance) {
+        distance = d;
+        best = Number(button.dataset.players);
+      }
+    });
+    return best;
+  }
+
+  function showCover() {
+    if (dialog.open) dialog.close();
+    clearRound();
+    nextNumber = 1;
+    game.dataset.screen = "cover";
+    cover.hidden = false;
+    playScreen.hidden = true;
+    setPlayers(players, true);
+  }
+
+  function startPlay() {
+    game.dataset.screen = "play";
+    cover.hidden = true;
+    playScreen.hidden = false;
+    clearRound();
+    nextNumber = 1;
+    renderControls();
+    feedback("tap");
+  }
+
+  function bindCover() {
+    for (let n = config.minFingers; n <= config.maxFingers; n++) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.players = String(n);
+      button.dataset.testid = "tod-players-" + n;
+      button.textContent = String(n);
+      button.addEventListener("click", () => setPlayers(n, true));
+      track.append(button);
+    }
+    let scrollTimer;
+    track.addEventListener("scroll", () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => setPlayers(nearestPlayers(), false), 80);
+    }, { passive: true });
+    $("#players-prev").addEventListener("click", () => setPlayers(players - 1, true));
+    $("#players-next").addEventListener("click", () => setPlayers(players + 1, true));
+    $("#play").addEventListener("click", startPlay);
+    setPlayers(config.defaultPlayers, true);
+  }
+
   function init() {
     document.title = text.pageTitle;
     $("#theme-color").content = colors.background;
@@ -553,8 +635,8 @@
       document.documentElement.style.setProperty("--" + key, value);
     }
     $$("[data-text]").forEach(el => { el.textContent = text[el.dataset.text]; });
-    $(".logo img").alt = text.logoAlt;
     $(".seg").setAttribute("aria-label", text.levelLabel);
+    bindCover();
     for (const line of text.rulesLines) {
       const li = document.createElement("li");
       li.textContent = line;
@@ -563,6 +645,7 @@
     $("#rules").addEventListener("click", () => {
       feedback("tap");
       dialog.showModal();
+      dialog.scrollTop = 0;
     });
     dialog.addEventListener("click", event => {
       if (event.target !== dialog) return;
@@ -571,13 +654,14 @@
           event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
     });
     $("#reset").addEventListener("click", reset);
+    $("#back").addEventListener("click", showCover);
     $("#sound").addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       writeBool(soundKey, !soundEnabled);
       renderControls();
       if (soundEnabled) feedback("tap");
     });
-    $$("[data-level]").forEach(button => {
+    $$(".seg [data-level]").forEach(button => {
       button.addEventListener("click", () => {
         if (phase === "scan" || phase === "card") return;
         level = button.dataset.level;
@@ -595,6 +679,7 @@
     renderControls();
     idle();
     render();
+    showCover();
   }
 
   init();
