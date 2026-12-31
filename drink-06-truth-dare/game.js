@@ -393,12 +393,12 @@
     const item = bank[index];
     const drinks = randInt(config.drinkMin, config.drinkMax);
     const side = pick(["左邊", "右邊"]);
-    const prompt = typeof item === "string" ? item : fill(item.text, {
-      n: String(drinks),
-      side
-    });
     const isDrink = item && item.kind === "drink";
     const penalty = isDrink ? drinks : config.penaltyCups[level];
+    const prompt = fill(typeof item === "string" ? item : item.text, {
+      n: String(isDrink ? drinks : penalty),
+      side
+    });
     drawn = { kind, prompt, penalty };
     phase = "card";
     feedback("card");
