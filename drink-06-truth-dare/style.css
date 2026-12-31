@@ -134,17 +134,27 @@ h1 { text-align: center; font-size: 15px; font-weight: 900; white-space: nowrap;
   overflow: hidden;
 }
 .tod > * { flex: none; min-width: 0; }
-.tod-toolbar, .seg, .tod-choice {
+.tod-choice {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.seg { gap: 6px; }
+.tod-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
 .seg button {
   min-height: 48px;
   color: var(--muted);
   background: var(--control);
 }
+#sim { width: 100%; }
 .seg .is-on {
   color: var(--onPrimary);
   border-color: transparent;
@@ -290,11 +300,12 @@ h1 { text-align: center; font-size: 15px; font-weight: 900; white-space: nowrap;
   font-weight: 900;
   line-height: 1.45;
 }
-.card-penalty {
+.card-penalty, .card-refuse {
   color: var(--muted);
   font-size: 14px;
   font-weight: 800;
 }
+.card-refuse { color: var(--gold); }
 .drink-note {
   text-align: center;
   color: color-mix(in srgb, var(--muted) 82%, transparent);

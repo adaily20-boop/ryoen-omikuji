@@ -78,9 +78,9 @@
   function readLevel() {
     try {
       const value = window.localStorage.getItem(levelKey);
-      if (value === "easy" || value === "spicy") return value;
+      if (value === "easy" || value === "spicy" || value === "bold") return value;
     } catch { /* 本機或隱私模式可能拒絕儲存 */ }
-    return config.defaultLevel === "spicy" ? "spicy" : "easy";
+    return ["easy", "spicy", "bold"].includes(config.defaultLevel) ? config.defaultLevel : "easy";
   }
 
   function writeLevel(value) {
@@ -140,6 +140,7 @@
       const on = button.dataset.level === level;
       button.classList.toggle("is-on", on);
       button.setAttribute("aria-pressed", String(on));
+      button.disabled = phase === "scan" || phase === "card";
     });
     empty.replaceChildren();
     for (const sentence of (sim ? text.emptySim : text.emptyTouch).match(/[^。]+。?/g) || []) {
@@ -150,7 +151,11 @@
   }
 
   const fingers = new Map();
-  const used = { truth: new Set(), dare: new Set() };
+  const used = {
+    easy: { truth: new Set(), dare: new Set() },
+    spicy: { truth: new Set(), dare: new Set() },
+    bold: { truth: new Set(), dare: new Set() }
+  };
   let nextNumber = 1;
   let lastTouchAt = -Infinity;
   let phase = "idle";
@@ -219,8 +224,10 @@
     choice.hidden = phase !== "choose";
     card.hidden = phase !== "card";
     again.hidden = phase !== "card";
+    renderControls();
     if (phase === "card" && drawn) {
-      cardKind.textContent = drawn.kind === "truth" ? text.cardTruth : text.cardDare;
+      const levelName = level === "bold" ? text.levelBold : level === "spicy" ? text.levelSpicy : text.levelEasy;
+      cardKind.textContent = levelName + " · " + (drawn.kind === "truth" ? text.cardTruth : text.cardDare);
       cardPrompt.textContent = drawn.prompt;
       cardPenalty.textContent = text.penalty.replaceAll("{n}", String(drawn.penalty));
       $$(".card-art").forEach(img => {
@@ -377,11 +384,12 @@
 
   function drawCard(kind) {
     const bank = config.banks[level][kind];
-    const unused = bank.map((_, i) => i).filter(i => !used[kind].has(i));
-    if (!unused.length) used[kind].clear();
+    const seen = used[level][kind];
+    const unused = bank.map((_, i) => i).filter(i => !seen.has(i));
+    if (!unused.length) seen.clear();
     const pool = unused.length ? unused : bank.map((_, i) => i);
     const index = pick(pool);
-    used[kind].add(index);
+    seen.add(index);
     const item = bank[index];
     const drinks = randInt(config.drinkMin, config.drinkMax);
     const side = pick(["左邊", "右邊"]);
@@ -425,8 +433,10 @@
     if (dialog.open) dialog.close();
     clearRound();
     nextNumber = 1;
-    used.truth.clear();
-    used.dare.clear();
+    for (const group of Object.values(used)) {
+      group.truth.clear();
+      group.dare.clear();
+    }
     feedback("tap");
   }
 
@@ -569,6 +579,7 @@
     });
     $$("[data-level]").forEach(button => {
       button.addEventListener("click", () => {
+        if (phase === "scan" || phase === "card") return;
         level = button.dataset.level;
         writeLevel(level);
         renderControls();
