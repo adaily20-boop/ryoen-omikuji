@@ -1,9 +1,9 @@
 // 改完以 UTF-8 儲存並重新載入 index.html。圖片路徑從 index.html 所在的目錄起算。
 window.GAME_CONFIG = {
   text: {
-    pageTitle: "良緣社 酒局小遊戲 06 真心話大冒險",
+    pageTitle: "良緣真心話大冒險",
     logoAlt: "良緣社",
-    title: "真心話大冒險",
+    title: "良緣真心話大冒險",
     rules: "規則",
     reset: "重來",
     soundOn: "音效開",
@@ -31,7 +31,7 @@ window.GAME_CONFIG = {
     refuseNote: "可拒絕改喝酒",
     again: "下一輪",
     drinkNote: "本遊戲請理性飲酒，未滿 18 歲禁止飲酒",
-    rulesTitle: "真心話大冒險規則",
+    rulesTitle: "良緣真心話大冒險規則",
     rulesLines: [
       "一支手機放桌上，兩到六人各放一根手指。每根手指會出現自己的顏色、光環和編號。",
       "開局或抽卡前可選輕鬆、曖昧或大膽。人數穩定後開始 3 秒倒數。中途有人放開或新增手指，就重新倒數。",
