@@ -11,44 +11,101 @@
   <meta property="og:image" content="assets/cover.webp">
   <title>良緣真心話大冒險</title>
   <link rel="icon" id="favicon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="ico-back" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-rules" viewBox="0 0 24 24"><path d="M6 5.5h9.5A2.5 2.5 0 0 1 18 8v11.5H8.2A2.2 2.2 0 0 0 6 21.7V5.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 5.5A2.2 2.2 0 0 1 8.2 3.3H18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9.2 10h6.2M9.2 13.4h4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="ico-reset" viewBox="0 0 24 24"><path d="M7.2 8.2A6.2 6.2 0 1 1 6 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.4 4.8v3.8H3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-sound-on" viewBox="0 0 24 24"><path d="M4.5 9.2h3.1L12 5.8v12.4L7.6 14.8H4.5V9.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.2 9.1a3.4 3.4 0 0 1 0 5.8M17.6 7a6 6 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="ico-sound-off" viewBox="0 0 24 24"><path d="M4.5 9.2h3.1L12 5.8v12.4L7.6 14.8H4.5V9.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m15.2 9.4 4.4 5.2M19.6 9.4l-4.4 5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="ico-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.4 13.4c.9 1.6 2.2 2.4 3.6 2.4s2.7-.8 3.6-2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9.2" cy="10" r="1" fill="currentColor"/><circle cx="14.8" cy="10" r="1" fill="currentColor"/></symbol>
+    <symbol id="ico-heart" viewBox="0 0 24 24"><path d="M12 19.2S4.8 14.6 4.8 9.6A3.7 3.7 0 0 1 12 7.4a3.7 3.7 0 0 1 7.2 2.2c0 5-7.2 9.6-7.2 9.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-flame" viewBox="0 0 24 24"><path d="M12 20.2c3.4 0 5.8-2.3 5.8-5.5 0-2.6-1.6-4.2-2.7-5.6-.4 1.5-1.3 2.3-2.2 2.6.3-2.4-.6-4.6-2.6-6.5-.2 2.3-1.4 3.7-2.7 5.1C6.3 11.7 6.2 13 6.2 14.7c0 3.2 2.4 5.5 5.8 5.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-chat" viewBox="0 0 24 24"><path d="M5 6.4h14v9.2H9.2L5 19.2V6.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.4 10h7.2M8.4 13h4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="ico-bolt" viewBox="0 0 24 24"><path d="M13.2 3.6 6.4 13.2h5.1L10.6 20.4 17.8 10.4h-5.2L13.2 3.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-prev" viewBox="0 0 24 24"><path d="M14.5 5.5 8.5 12l6 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-next" viewBox="0 0 24 24"><path d="M9.5 5.5 15.5 12l-6 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="ico-play" viewBox="0 0 24 24"><path d="M8.2 5.8v12.4L18.4 12 8.2 5.8Z" fill="currentColor"/></symbol>
+    <symbol id="ico-next-round" viewBox="0 0 24 24"><path d="M5 12h12.2M13.2 7.2 18.4 12l-5.2 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-sim" viewBox="0 0 24 24"><circle cx="8.2" cy="9" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="15.8" cy="9" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.4 17.4c.5-2.2 2-3.3 3.8-3.3s3.3 1.1 3.8 3.3M12 17.4c.5-2.2 2-3.3 3.8-3.3s3.3 1.1 3.8 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </svg>
+
   <main class="game" data-screen="cover">
     <section class="cover" data-testid="tod-cover">
       <img class="cover-art" data-art="cover" alt="" hidden>
+      <div class="lang-switch" role="group" data-testid="tod-lang">
+        <button type="button" data-lang="en" data-testid="tod-lang-en">EN</button>
+        <button type="button" data-lang="zh" data-testid="tod-lang-zh">中</button>
+        <button type="button" data-lang="ja" data-testid="tod-lang-ja">JP</button>
+        <button type="button" data-lang="ko" data-testid="tod-lang-ko">KR</button>
+      </div>
       <div class="cover-dock">
         <div class="player-picker">
-          <p class="picker-label"><span data-text="playersZh"></span><small data-text="playersEn"></small></p>
+          <p class="picker-label"><span data-text="playersLabel"></span><small data-text="playersSub"></small></p>
           <div class="picker-row">
-            <button type="button" id="players-prev" class="picker-arrow" data-testid="tod-players-prev" aria-label="減少人數">‹</button>
+            <button type="button" id="players-prev" class="picker-arrow" data-testid="tod-players-prev">
+              <svg aria-hidden="true"><use href="#ico-prev"/></svg>
+            </button>
             <div class="player-track" id="player-track" data-testid="tod-player-track"></div>
-            <button type="button" id="players-next" class="picker-arrow" data-testid="tod-players-next" aria-label="增加人數">›</button>
+            <button type="button" id="players-next" class="picker-arrow" data-testid="tod-players-next">
+              <svg aria-hidden="true"><use href="#ico-next"/></svg>
+            </button>
           </div>
         </div>
-        <button type="button" id="play" class="play-btn" data-testid="tod-play" data-text="play"></button>
+        <button type="button" id="play" class="play-btn" data-testid="tod-play">
+          <svg aria-hidden="true"><use href="#ico-play"/></svg>
+          <span data-text="play"></span>
+        </button>
       </div>
+      <p class="cover-note" data-text="drinkNote"></p>
     </section>
 
     <section class="play-screen" hidden>
       <img class="background" data-art="bg" alt="" hidden>
       <div class="veil" aria-hidden="true"></div>
       <header class="toolbar">
-        <button id="back" class="back-btn" data-testid="tod-back" data-text="back"></button>
+        <button id="back" class="tool-btn" data-testid="tod-back">
+          <svg aria-hidden="true"><use href="#ico-back"/></svg>
+        </button>
         <h1 data-text="title"></h1>
-        <button id="rules" data-text="rules" aria-haspopup="dialog" aria-controls="instructions"></button>
-        <button id="reset" data-text="reset"></button>
-        <button id="sound" aria-pressed="true"></button>
+        <button id="rules" class="tool-btn" aria-haspopup="dialog" aria-controls="instructions">
+          <svg aria-hidden="true"><use href="#ico-rules"/></svg>
+        </button>
+        <button id="reset" class="tool-btn" data-testid="tod-reset">
+          <svg aria-hidden="true"><use href="#ico-reset"/></svg>
+        </button>
+        <button id="sound" class="tool-btn" aria-pressed="true">
+          <svg class="ico-on" aria-hidden="true"><use href="#ico-sound-on"/></svg>
+          <svg class="ico-off" aria-hidden="true"><use href="#ico-sound-off"/></svg>
+        </button>
       </header>
 
       <div class="board tod" data-phase="idle" data-level="easy">
         <div class="tod-toolbar">
           <div class="seg" role="group">
-            <button data-level="easy" data-testid="tod-level-easy" data-text="levelEasy"></button>
-            <button data-level="spicy" data-testid="tod-level-spicy" data-text="levelSpicy"></button>
-            <button data-level="bold" data-testid="tod-level-bold" data-text="levelBold"></button>
+            <button data-level="easy" data-testid="tod-level-easy">
+              <svg aria-hidden="true"><use href="#ico-smile"/></svg>
+              <span data-text="levelEasy"></span>
+            </button>
+            <button data-level="spicy" data-testid="tod-level-spicy">
+              <svg aria-hidden="true"><use href="#ico-heart"/></svg>
+              <span data-text="levelSpicy"></span>
+            </button>
+            <button data-level="bold" data-testid="tod-level-bold">
+              <svg aria-hidden="true"><use href="#ico-flame"/></svg>
+              <span data-text="levelBold"></span>
+            </button>
           </div>
-          <button id="sim" class="btn" data-testid="tod-sim"></button>
+          <button id="sim" class="sim-btn" data-testid="tod-sim">
+            <svg aria-hidden="true"><use href="#ico-sim"/></svg>
+            <span></span>
+          </button>
         </div>
 
         <div class="tip-pad" data-testid="tod-pad">
@@ -62,8 +119,14 @@
         <p class="tod-banner" data-testid="tod-result" role="status" hidden></p>
 
         <div class="tod-choice" data-testid="tod-choice" hidden>
-          <button id="truth" class="big-btn truth-btn" data-testid="tod-truth" data-text="truth"></button>
-          <button id="dare" class="big-btn dare-btn" data-testid="tod-dare" data-text="dare"></button>
+          <button id="truth" class="big-btn truth-btn" data-testid="tod-truth">
+            <svg aria-hidden="true"><use href="#ico-chat"/></svg>
+            <span data-text="truth"></span>
+          </button>
+          <button id="dare" class="big-btn dare-btn" data-testid="tod-dare">
+            <svg aria-hidden="true"><use href="#ico-bolt"/></svg>
+            <span data-text="dare"></span>
+          </button>
         </div>
 
         <article class="tod-card" data-testid="tod-card" hidden>
@@ -72,7 +135,10 @@
           <p class="card-penalty" data-testid="tod-card-penalty"></p>
           <p class="card-refuse" data-testid="tod-card-refuse" data-text="refuseNote"></p>
         </article>
-        <button id="again" class="big-btn primary" data-testid="tod-again" data-text="again" hidden></button>
+        <button id="again" class="big-btn primary" data-testid="tod-again" hidden>
+          <svg aria-hidden="true"><use href="#ico-next-round"/></svg>
+          <span data-text="again"></span>
+        </button>
         <p class="drink-note" data-text="drinkNote"></p>
       </div>
     </section>
@@ -80,10 +146,16 @@
     <dialog id="instructions" aria-labelledby="rules-title">
       <h2 id="rules-title" data-text="rulesTitle"></h2>
       <ol></ol>
-      <form method="dialog"><button class="big-btn primary" data-text="close" autofocus></button></form>
+      <form method="dialog">
+        <button class="big-btn primary close-btn">
+          <svg aria-hidden="true"><use href="#ico-close"/></svg>
+          <span data-text="close"></span>
+        </button>
+      </form>
     </dialog>
   </main>
   <script src="config.js"></script>
+  <script src="locales.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

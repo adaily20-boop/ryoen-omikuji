@@ -2,7 +2,8 @@
   "use strict";
 
   const config = window.GAME_CONFIG;
-  const { text, colors, assets } = config;
+  const locales = window.GAME_LOCALES;
+  const { colors, assets } = config;
   const $ = selector => document.querySelector(selector);
   const $$ = selector => document.querySelectorAll(selector);
   const board = $(".board");
@@ -24,6 +25,26 @@
   const cardPenalty = $(".card-penalty");
   const again = $("#again");
   const dialog = $("#instructions");
+
+  const langKey = "liangyuan-tod-lang";
+  const supported = ["zh", "en", "ja", "ko"];
+
+  function detectLang() {
+    try {
+      const saved = window.localStorage.getItem(langKey);
+      if (supported.includes(saved)) return saved;
+    } catch { /* 本機或隱私模式可能拒絕儲存 */ }
+    const nav = String(navigator.language || navigator.userLanguage || "").toLowerCase();
+    if (nav.startsWith("ja")) return "ja";
+    if (nav.startsWith("ko")) return "ko";
+    if (nav.startsWith("en")) return "en";
+    if (nav.startsWith("zh")) return "zh";
+    return "zh";
+  }
+
+  let lang = detectLang();
+  let locale = locales[lang];
+  let text = locale.text;
 
   const sources = {};
   function showArt(img, key) {
@@ -136,11 +157,53 @@
     catch { /* 裝置不支援震動時略過 */ }
   }
 
+  function fillRules() {
+    const list = $("dialog ol");
+    list.replaceChildren();
+    for (const line of text.rulesLines) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      list.append(li);
+    }
+  }
+
+  function applyLanguage(next) {
+    lang = supported.includes(next) ? next : "zh";
+    locale = locales[lang];
+    text = locale.text;
+    try { window.localStorage.setItem(langKey, lang); }
+    catch { /* 保留本頁設定 */ }
+    document.documentElement.lang = locale.htmlLang;
+    document.title = text.pageTitle;
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.content = text.description;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = text.pageTitle;
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.content = text.description;
+    $$("[data-text]").forEach(el => { el.textContent = text[el.dataset.text]; });
+    $(".seg").setAttribute("aria-label", text.levelLabel);
+    $(".lang-switch").setAttribute("aria-label", text.langLabel);
+    $("#players-prev").setAttribute("aria-label", text.playersPrev);
+    $("#players-next").setAttribute("aria-label", text.playersNext);
+    $("#back").setAttribute("aria-label", text.back);
+    $("#rules").setAttribute("aria-label", text.rules);
+    $("#reset").setAttribute("aria-label", text.reset);
+    $$(".lang-switch [data-lang]").forEach(button => {
+      const on = button.dataset.lang === lang;
+      button.classList.toggle("is-on", on);
+      button.setAttribute("aria-pressed", String(on));
+    });
+    fillRules();
+    renderControls();
+    render();
+  }
+
   function renderControls() {
-    $("#sound").textContent = soundEnabled ? text.soundOn : text.soundOff;
     $("#sound").setAttribute("aria-pressed", String(soundEnabled));
-    $("#sim").textContent = sim ? text.simOn : text.simOff;
-    $("#sim").classList.toggle("primary", sim);
+    $("#sound").setAttribute("aria-label", soundEnabled ? text.soundOn : text.soundOff);
+    $("#sim span").textContent = sim ? text.simOn : text.simOff;
+    $("#sim").classList.toggle("is-on", sim);
     $("#sim").setAttribute("aria-pressed", String(sim));
     $$(".seg [data-level]").forEach(button => {
       const on = button.dataset.level === level;
@@ -148,13 +211,9 @@
       button.setAttribute("aria-pressed", String(on));
       button.disabled = phase === "scan" || phase === "card";
     });
-    empty.replaceChildren();
-    const prompt = (sim ? text.emptySim : text.emptyTouch).replaceAll("{n}", String(players));
-    for (const sentence of prompt.match(/[^。]+。?/g) || []) {
-      const line = document.createElement("span");
-      line.textContent = sentence;
-      empty.append(line);
-    }
+    $("#players-prev").disabled = players <= config.minFingers;
+    $("#players-next").disabled = players >= config.maxFingers;
+    empty.textContent = (sim ? text.emptySim : text.emptyTouch).replaceAll("{n}", String(players));
   }
 
   const fingers = new Map();
@@ -242,9 +301,6 @@
       cardKind.textContent = levelName + " · " + (drawn.kind === "truth" ? text.cardTruth : text.cardDare);
       cardPrompt.textContent = drawn.prompt;
       cardPenalty.textContent = text.penalty.replaceAll("{n}", String(drawn.penalty));
-      $$(".card-art").forEach(img => {
-        img.hidden = img.dataset.art !== (drawn.kind === "truth" ? "cardTruth" : "cardDare") || !sources[img.dataset.art];
-      });
     }
     for (const f of fingers.values()) {
       const won = showWinner && f.id === winner.id;
@@ -393,7 +449,7 @@
   }
 
   function drawCard(kind) {
-    const bank = config.banks[level][kind];
+    const bank = locale.banks[level][kind];
     const seen = used[level][kind];
     const unused = bank.map((_, i) => i).filter(i => !seen.has(i));
     if (!unused.length) seen.clear();
@@ -402,7 +458,7 @@
     seen.add(index);
     const item = bank[index];
     const drinks = randInt(config.drinkMin, config.drinkMax);
-    const side = pick(["左邊", "右邊"]);
+    const side = pick([locale.sides.left, locale.sides.right]);
     const isDrink = item && item.kind === "drink";
     const penalty = isDrink ? drinks : config.penaltyCups[level];
     const prompt = fill(typeof item === "string" ? item : item.text, {
@@ -542,7 +598,7 @@
     document.addEventListener("touchstart", onTouchStart, { passive: false });
     document.addEventListener("touchcancel", onTouchCancel);
     document.addEventListener("touchmove", event => {
-      if (event.target.closest?.(".player-track")) return;
+      if (event.target.closest?.(".player-track, dialog, .tod-card")) return;
       event.preventDefault();
     }, { passive: false });
     for (const name of ["gesturestart", "gesturechange", "gestureend",
@@ -589,6 +645,7 @@
 
   function showCover() {
     if (dialog.open) dialog.close();
+    cover.classList.remove("is-leaving");
     clearRound();
     nextNumber = 1;
     game.dataset.screen = "cover";
@@ -598,13 +655,18 @@
   }
 
   function startPlay() {
-    game.dataset.screen = "play";
-    cover.hidden = true;
-    playScreen.hidden = false;
-    clearRound();
-    nextNumber = 1;
-    renderControls();
+    if (cover.classList.contains("is-leaving")) return;
+    cover.classList.add("is-leaving");
     feedback("tap");
+    window.setTimeout(() => {
+      game.dataset.screen = "play";
+      cover.hidden = true;
+      playScreen.hidden = false;
+      cover.classList.remove("is-leaving");
+      clearRound();
+      nextNumber = 1;
+      renderControls();
+    }, 280);
   }
 
   function bindCover() {
@@ -625,23 +687,21 @@
     $("#players-prev").addEventListener("click", () => setPlayers(players - 1, true));
     $("#players-next").addEventListener("click", () => setPlayers(players + 1, true));
     $("#play").addEventListener("click", startPlay);
+    $$(".lang-switch [data-lang]").forEach(button => {
+      button.addEventListener("click", () => {
+        applyLanguage(button.dataset.lang);
+        play("tap");
+      });
+    });
     setPlayers(config.defaultPlayers, true);
   }
 
   function init() {
-    document.title = text.pageTitle;
     $("#theme-color").content = colors.background;
     for (const [key, value] of Object.entries(colors)) {
       document.documentElement.style.setProperty("--" + key, value);
     }
-    $$("[data-text]").forEach(el => { el.textContent = text[el.dataset.text]; });
-    $(".seg").setAttribute("aria-label", text.levelLabel);
     bindCover();
-    for (const line of text.rulesLines) {
-      const li = document.createElement("li");
-      li.textContent = line;
-      $("dialog ol").append(li);
-    }
     $("#rules").addEventListener("click", () => {
       feedback("tap");
       dialog.showModal();
@@ -676,7 +736,7 @@
     again.addEventListener("click", nextRound);
     bindPad();
     loadArt();
-    renderControls();
+    applyLanguage(lang);
     idle();
     render();
     showCover();
