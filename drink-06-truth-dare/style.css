@@ -143,13 +143,32 @@ button:disabled {
 }
 .cover.is-leaving { animation: cover-out .28s ease forwards; }
 @keyframes cover-out { to { opacity: 0; } }
-.cover-art, .background {
+.cover-art, .background, .neon-layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center top;
+}
+.neon-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.neon-breath {
+  opacity: .28;
+  mix-blend-mode: screen;
+  animation: neon-breathe 3.8s ease-in-out infinite;
+}
+.neon-off {
+  opacity: 0;
+}
+.neon-off.is-off { opacity: 1; }
+@keyframes neon-breathe {
+  0%, 100% { opacity: .18; filter: brightness(1); }
+  50% { opacity: .4; filter: brightness(1.12); }
 }
 .veil {
   position: absolute;
@@ -590,7 +609,8 @@ dialog li + li { margin-top: 8px; }
 .close-btn svg { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .finger, .play-btn, .cover.is-leaving { animation: none; }
+  .finger, .play-btn, .cover.is-leaving, .neon-breath { animation: none; }
+  .neon-fx { display: none; }
 }
 @media (min-width: 560px) {
   body { padding: 22px 0; }

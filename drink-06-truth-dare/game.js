@@ -119,6 +119,14 @@
   let level = readLevel();
   let players = config.defaultPlayers;
   let audio;
+  let gestured = false;
+  const neonFx = $(".neon-fx");
+  const neonOff = $$(".neon-off");
+  const neonParts = ["ryoen", "truth-t1", "truth-r", "truth-u", "truth-t2", "truth-h", "or", "question", "dare-d", "dare-a", "dare-r", "dare-e", "heart-ryoen", "heart-or", "arrows", "star", "swirl-left", "swirl-right"];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let neonTimer = 0;
+  let neonStepTimer = 0;
+  let neonRunning = false;
 
   function resumeAudio() {
     const Context = window.AudioContext || window.webkitAudioContext;
@@ -155,6 +163,69 @@
     play(name);
     try { navigator.vibrate?.(config.vibrations[name]); }
     catch { /* 裝置不支援震動時略過 */ }
+  }
+
+  function buzz() {
+    if (!gestured || !soundEnabled) return;
+    play("buzz");
+  }
+
+  function clearNeonOff() {
+    neonOff.forEach(img => img.classList.remove("is-off"));
+    if (neonFx) neonFx.dataset.flicker = "";
+  }
+
+  function setNeonOff(zone, off) {
+    const img = neonFx?.querySelector('.neon-off[data-zone="' + zone + '"]');
+    if (img) img.classList.toggle("is-off", off);
+    if (neonFx) neonFx.dataset.flicker = off ? zone : "";
+  }
+
+  function stopNeon() {
+    neonRunning = false;
+    window.clearTimeout(neonTimer);
+    window.clearTimeout(neonStepTimer);
+    neonTimer = 0;
+    neonStepTimer = 0;
+    clearNeonOff();
+    neonFx?.classList.remove("is-live");
+  }
+
+  function scheduleNeon() {
+    if (!neonRunning) return;
+    const wait = 3000 + Math.random() * 4000;
+    neonTimer = window.setTimeout(runNeonFlicker, wait);
+  }
+
+  function runNeonFlicker() {
+    if (!neonRunning || cover.hidden || document.hidden) return;
+    const zone = Math.random() < 0.16 ? "all" : neonParts[Math.floor(Math.random() * neonParts.length)];
+    const total = 150 + Math.random() * 450;
+    const steps = [
+      [true, total * 0.26],
+      [false, total * 0.18],
+      [true, total * 0.34],
+      [false, 0]
+    ];
+    let i = 0;
+    const tick = () => {
+      if (!neonRunning) return;
+      const [off, ms] = steps[i];
+      setNeonOff(zone, off);
+      if (off && i === 0) buzz();
+      i += 1;
+      if (i < steps.length) neonStepTimer = window.setTimeout(tick, ms);
+      else scheduleNeon();
+    };
+    tick();
+  }
+
+  function startNeon() {
+    stopNeon();
+    if (!neonFx || reduceMotion.matches || cover.hidden) return;
+    neonRunning = true;
+    neonFx.classList.add("is-live");
+    scheduleNeon();
   }
 
   function fillRules() {
@@ -660,10 +731,12 @@
     cover.hidden = false;
     playScreen.hidden = true;
     setPlayers(players, true);
+    startNeon();
   }
 
   function startPlay() {
     if (cover.classList.contains("is-leaving")) return;
+    stopNeon();
     cover.classList.add("is-leaving");
     feedback("tap");
     window.setTimeout(() => {
@@ -748,6 +821,16 @@
     idle();
     render();
     showCover();
+    window.addEventListener("pointerdown", () => { gestured = true; }, { capture: true, passive: true });
+    reduceMotion.addEventListener?.("change", () => {
+      if (cover.hidden) return;
+      if (reduceMotion.matches) stopNeon();
+      else startNeon();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopNeon();
+      else if (!cover.hidden) startNeon();
+    });
   }
 
   init();

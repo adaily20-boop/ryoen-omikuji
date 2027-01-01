@@ -55,7 +55,8 @@ window.GAME_CONFIG = {
     tap: [520, 0.06, "triangle", 0.05],
     tick: [880, 0.05, "square", 0.035],
     lock: [740, 0.18, "triangle", 0.08, 988],
-    card: [620, 0.12, "triangle", 0.07, 880]
+    card: [620, 0.12, "triangle", 0.07, 880],
+    buzz: [180, 0.07, "square", 0.028, 90]
   },
   vibrations: {
     tap: 10,
