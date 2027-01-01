@@ -25,6 +25,9 @@
   const cardPenalty = $(".card-penalty");
   const again = $("#again");
   const dialog = $("#instructions");
+  const resetDialog = $("#reset-confirm");
+  const toast = $("#toast");
+  let toastTimer = 0;
 
   const langKey = "liangyuan-tod-lang";
   const supported = ["zh", "en", "ja", "ko"];
@@ -241,13 +244,29 @@
   }
 
   function fillRules() {
-    const list = $("dialog ol");
+    const list = $(".rules-steps");
     list.replaceChildren();
-    for (const line of text.rulesLines) {
-      const li = document.createElement("li");
-      li.textContent = line;
-      list.append(li);
-    }
+    text.rulesSteps.forEach((step, index) => {
+      const card = document.createElement("article");
+      card.className = "rules-step" + (step.emphasis ? " is-emphasis" : "");
+      const num = document.createElement("b");
+      num.textContent = String(index + 1);
+      const copy = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = step.title;
+      const body = document.createElement("span");
+      body.textContent = step.body;
+      copy.append(title, body);
+      card.append(num, copy);
+      list.append(card);
+    });
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => { toast.hidden = true; }, 1600);
   }
 
   function applyLanguage(next) {
@@ -580,6 +599,7 @@
 
   function reset() {
     if (dialog.open) dialog.close();
+    if (resetDialog.open) resetDialog.close();
     clearRound();
     nextNumber = 1;
     for (const group of Object.values(used)) {
@@ -587,6 +607,12 @@
       group.dare.clear();
     }
     feedback("tap");
+    showToast(text.resetDone);
+  }
+
+  function askReset() {
+    feedback("tap");
+    resetDialog.showModal();
   }
 
   function toggleSim() {
@@ -728,21 +754,6 @@
     renderControls();
   }
 
-  function nearestPlayers() {
-    const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
-    let best = players;
-    let distance = Infinity;
-    track.querySelectorAll("button").forEach(button => {
-      const rect = button.getBoundingClientRect();
-      const d = Math.abs(rect.left + rect.width / 2 - mid);
-      if (d < distance) {
-        distance = d;
-        best = Number(button.dataset.players);
-      }
-    });
-    return best;
-  }
-
   function showCover() {
     if (dialog.open) dialog.close();
     cover.classList.remove("is-leaving");
@@ -778,16 +789,23 @@
       button.dataset.players = String(n);
       button.dataset.testid = "tod-players-" + n;
       button.textContent = String(n);
-      button.addEventListener("click", () => setPlayers(n));
+      button.addEventListener("click", event => {
+        event.preventDefault();
+        setPlayers(n);
+        button.focus({ preventScroll: true });
+        lockPageScroll();
+      });
       track.append(button);
     }
-    let scrollTimer;
-    track.addEventListener("scroll", () => {
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => setPlayers(nearestPlayers()), 80);
-    }, { passive: true });
-    $("#players-prev").addEventListener("click", () => setPlayers(players - 1));
-    $("#players-next").addEventListener("click", () => setPlayers(players + 1));
+    const stepPlayers = delta => event => {
+      event.preventDefault();
+      setPlayers(players + delta);
+      event.currentTarget.focus({ preventScroll: true });
+      lockPageScroll();
+    };
+    $("#players-prev").addEventListener("click", stepPlayers(-1));
+    $("#players-next").addEventListener("click", stepPlayers(1));
+    cover.addEventListener("focusin", () => lockPageScroll());
     $("#play").addEventListener("click", startPlay);
     $$(".lang-switch [data-lang]").forEach(button => {
       button.addEventListener("click", () => {
@@ -808,6 +826,7 @@
       feedback("tap");
       dialog.showModal();
       dialog.scrollTop = 0;
+      $(".rules-steps").scrollTop = 0;
     });
     dialog.addEventListener("click", event => {
       if (event.target !== dialog) return;
@@ -815,7 +834,15 @@
       if (event.clientX < rect.left || event.clientX > rect.right ||
           event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
     });
-    $("#reset").addEventListener("click", reset);
+    $("#reset").addEventListener("click", askReset);
+    $("#reset-yes").addEventListener("click", reset);
+    $("#reset-no").addEventListener("click", () => resetDialog.close());
+    resetDialog.addEventListener("click", event => {
+      if (event.target !== resetDialog) return;
+      const rect = resetDialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) resetDialog.close();
+    });
     $("#back").addEventListener("click", showCover);
     $("#sound").addEventListener("click", () => {
       soundEnabled = !soundEnabled;

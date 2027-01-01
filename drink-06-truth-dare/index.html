@@ -20,13 +20,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20270101c">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <symbol id="ico-back" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="ico-rules" viewBox="0 0 24 24"><path d="M6 5.5h9.5A2.5 2.5 0 0 1 18 8v11.5H8.2A2.2 2.2 0 0 0 6 21.7V5.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 5.5A2.2 2.2 0 0 1 8.2 3.3H18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9.2 10h6.2M9.2 13.4h4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="ico-reset" viewBox="0 0 24 24"><path d="M7.2 8.2A6.2 6.2 0 1 1 6 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.4 4.8v3.8H3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-reset" viewBox="0 0 24 24"><path d="M4.66 10.03A7.6 7.6 0 1 0 9.35 4.82" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt"/><path d="M6.55 5.62 9.72 2.28 10.92 7.02Z" fill="currentColor" stroke="currentColor" stroke-width=".4" stroke-linejoin="round"/></symbol>
     <symbol id="ico-sound-on" viewBox="0 0 24 24"><path d="M4.5 9.2h3.1L12 5.8v12.4L7.6 14.8H4.5V9.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.2 9.1a3.4 3.4 0 0 1 0 5.8M17.6 7a6 6 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="ico-sound-off" viewBox="0 0 24 24"><path d="M4.5 9.2h3.1L12 5.8v12.4L7.6 14.8H4.5V9.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m15.2 9.4 4.4 5.2M19.6 9.4l-4.4 5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="ico-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.4 13.4c.9 1.6 2.2 2.4 3.6 2.4s2.7-.8 3.6-2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9.2" cy="10" r="1" fill="currentColor"/><circle cx="14.8" cy="10" r="1" fill="currentColor"/></symbol>
@@ -120,17 +120,21 @@
       <header class="toolbar">
         <button id="back" class="tool-btn" data-testid="tod-back">
           <svg aria-hidden="true"><use href="#ico-back"/></svg>
+          <span data-text="back"></span>
         </button>
         <h1 data-text="title"></h1>
         <button id="rules" class="tool-btn" aria-haspopup="dialog" aria-controls="instructions">
           <svg aria-hidden="true"><use href="#ico-rules"/></svg>
+          <span data-text="rules"></span>
         </button>
-        <button id="reset" class="tool-btn" data-testid="tod-reset">
+        <button id="reset" class="tool-btn" data-testid="tod-reset" aria-haspopup="dialog" aria-controls="reset-confirm">
           <svg aria-hidden="true"><use href="#ico-reset"/></svg>
+          <span data-text="reset"></span>
         </button>
         <button id="sound" class="tool-btn" aria-pressed="true">
           <svg class="ico-on" aria-hidden="true"><use href="#ico-sound-on"/></svg>
           <svg class="ico-off" aria-hidden="true"><use href="#ico-sound-off"/></svg>
+          <span data-text="soundLabel"></span>
         </button>
       </header>
 
@@ -192,8 +196,12 @@
     </section>
 
     <dialog id="instructions" aria-labelledby="rules-title">
-      <h2 id="rules-title" data-text="rulesTitle"></h2>
-      <ol></ol>
+      <header class="rules-head">
+        <h2 id="rules-title" data-text="rulesTitle"></h2>
+        <p class="rules-kicker" data-text="rulesSub"></p>
+      </header>
+      <div class="rules-steps"></div>
+      <p class="rules-note" data-text="rulesNote"></p>
       <form method="dialog">
         <button class="big-btn primary close-btn">
           <svg aria-hidden="true"><use href="#ico-close"/></svg>
@@ -201,9 +209,22 @@
         </button>
       </form>
     </dialog>
+    <dialog id="reset-confirm" aria-labelledby="reset-title" data-testid="tod-reset-confirm">
+      <h2 id="reset-title" data-text="resetTitle"></h2>
+      <p class="reset-copy" data-text="resetBody"></p>
+      <div class="reset-actions">
+        <button type="button" class="big-btn primary" id="reset-yes" data-testid="tod-reset-yes">
+          <span data-text="resetConfirm"></span>
+        </button>
+        <button type="button" class="big-btn" id="reset-no" data-testid="tod-reset-no">
+          <span data-text="cancel"></span>
+        </button>
+      </div>
+    </dialog>
+    <p id="toast" class="toast" role="status" hidden data-testid="tod-toast"></p>
   </main>
-  <script src="config.js"></script>
-  <script src="locales.js"></script>
-  <script src="game.js"></script>
+  <script src="config.js?v=20270101c"></script>
+  <script src="locales.js?v=20270101c"></script>
+  <script src="game.js?v=20270101c"></script>
 </body>
 </html>
