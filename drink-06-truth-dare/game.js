@@ -707,15 +707,24 @@
     else window.addEventListener("resize", fitFingers);
   }
 
-  function setPlayers(next, scroll) {
+  function lockPageScroll() {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollLeft = 0;
+    document.documentElement.scrollTop = 0;
+    document.body.scrollLeft = 0;
+    document.body.scrollTop = 0;
+    game.scrollLeft = 0;
+    game.scrollTop = 0;
+    cover.scrollLeft = 0;
+    cover.scrollTop = 0;
+  }
+
+  function setPlayers(next) {
     players = Math.min(config.maxFingers, Math.max(config.minFingers, next));
     track.querySelectorAll("button").forEach(button => {
       button.classList.toggle("is-on", Number(button.dataset.players) === players);
     });
-    if (scroll) {
-      track.querySelector('[data-players="' + players + '"]')
-        ?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-    }
+    lockPageScroll();
     renderControls();
   }
 
@@ -742,7 +751,7 @@
     game.dataset.screen = "cover";
     cover.hidden = false;
     playScreen.hidden = true;
-    setPlayers(players, true);
+    setPlayers(players);
     startNeon();
   }
 
@@ -769,16 +778,16 @@
       button.dataset.players = String(n);
       button.dataset.testid = "tod-players-" + n;
       button.textContent = String(n);
-      button.addEventListener("click", () => setPlayers(n, true));
+      button.addEventListener("click", () => setPlayers(n));
       track.append(button);
     }
     let scrollTimer;
     track.addEventListener("scroll", () => {
       clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => setPlayers(nearestPlayers(), false), 80);
+      scrollTimer = setTimeout(() => setPlayers(nearestPlayers()), 80);
     }, { passive: true });
-    $("#players-prev").addEventListener("click", () => setPlayers(players - 1, true));
-    $("#players-next").addEventListener("click", () => setPlayers(players + 1, true));
+    $("#players-prev").addEventListener("click", () => setPlayers(players - 1));
+    $("#players-next").addEventListener("click", () => setPlayers(players + 1));
     $("#play").addEventListener("click", startPlay);
     $$(".lang-switch [data-lang]").forEach(button => {
       button.addEventListener("click", () => {
@@ -786,7 +795,7 @@
         play("tap");
       });
     });
-    setPlayers(config.defaultPlayers, true);
+    setPlayers(config.defaultPlayers);
   }
 
   function init() {
