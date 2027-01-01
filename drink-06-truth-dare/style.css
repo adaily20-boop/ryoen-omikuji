@@ -126,14 +126,18 @@ button:disabled {
   display: flex;
   flex-direction: column;
 }
+.cover {
+  /* 原封面底部自帶一行中文飲酒提示，位於圖高 95.6%。文字提示疊在同一位置並用底帶蓋住原字，切換語言時不會出現兩行。 */
+  --note-y: min(calc(max(100cqh, 177.78cqw) * .9561), calc(100cqh - 18px - var(--safe-bottom)));
+}
 .cover::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
+  top: calc(var(--note-y) - 40px);
   bottom: 0;
-  height: 78px;
-  background: linear-gradient(180deg, transparent, rgba(18, 8, 20, .94) 34%, #120814 72%);
+  background: linear-gradient(180deg, transparent 0, rgba(18, 8, 20, .97) 30px, #120814 34px);
   z-index: 1;
   pointer-events: none;
 }
@@ -197,7 +201,8 @@ button:disabled {
   position: absolute;
   left: 12px;
   right: 12px;
-  bottom: calc(10px + var(--safe-bottom));
+  top: var(--note-y);
+  transform: translateY(-50%);
   z-index: 2;
   text-align: center;
   color: #FFF5F8;

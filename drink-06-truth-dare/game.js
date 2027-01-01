@@ -546,7 +546,15 @@
   function onUp(event) {
     if (event.pointerType === "mouse") return;
     const f = fingers.get(event.pointerId);
-    if (!f || f.released) return;
+    if (!f) {
+      // 人數已滿時多放的手指放開後，提示改回目前手指數
+      if (overflow && fingers.size <= players) {
+        overflow = false;
+        render();
+      }
+      return;
+    }
+    if (f.released) return;
     lastTouchAt = performance.now();
     removeFingers([f]);
   }
