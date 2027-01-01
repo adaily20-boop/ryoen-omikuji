@@ -143,7 +143,7 @@ button:disabled {
 }
 .cover.is-leaving { animation: cover-out .28s ease forwards; }
 @keyframes cover-out { to { opacity: 0; } }
-.cover-art, .background, .neon-layer {
+.background {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -151,24 +151,45 @@ button:disabled {
   object-fit: cover;
   object-position: center top;
 }
+/* 封面與霓虹層共用 756×1344 舞台，再一起 cover 縮放，避免各層各自 object-fit 對不齊。 */
+.cover-stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  width: max(100cqw, calc(100cqh * 756 / 1344));
+  height: max(100cqh, calc(100cqw * 1344 / 756));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.cover-art, .neon-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  object-position: center top;
+}
 .neon-fx {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  visibility: hidden;
 }
+.neon-fx.is-ready { visibility: visible; }
 .neon-breath {
-  opacity: .28;
+  opacity: .12;
   mix-blend-mode: screen;
   animation: neon-breathe 3.8s ease-in-out infinite;
 }
-.neon-off {
-  opacity: 0;
-}
+.neon-lit { opacity: 1; }
+.neon-lit.is-off { opacity: 0; }
+.neon-off { opacity: 0; }
 .neon-off.is-off { opacity: 1; }
 @keyframes neon-breathe {
-  0%, 100% { opacity: .18; filter: brightness(1); }
-  50% { opacity: .4; filter: brightness(1.12); }
+  0%, 100% { opacity: .06; }
+  50% { opacity: .16; }
 }
 .veil {
   position: absolute;

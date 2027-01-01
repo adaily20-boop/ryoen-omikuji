@@ -52,6 +52,7 @@
     img.hidden = !sources[key];
     if (sources[key]) img.src = sources[key];
     else img.removeAttribute("src");
+    if (key === "cover" && neonFx) neonFx.classList.toggle("is-ready", Boolean(sources[key]));
   }
 
   function updateArt(key) {
@@ -172,13 +173,24 @@
 
   function clearNeonOff() {
     neonOff.forEach(img => img.classList.remove("is-off"));
+    $$(".neon-lit").forEach(img => img.classList.remove("is-off"));
     if (neonFx) neonFx.dataset.flicker = "";
   }
 
   function setNeonOff(zone, off) {
-    const img = neonFx?.querySelector('.neon-off[data-zone="' + zone + '"]');
-    if (img) img.classList.toggle("is-off", off);
-    if (neonFx) neonFx.dataset.flicker = off ? zone : "";
+    if (!neonFx) return;
+    if (zone === "all") {
+      $$(".neon-lit").forEach(img => img.classList.toggle("is-off", off));
+      neonOff.forEach(img => img.classList.toggle("is-off", false));
+      const all = neonFx.querySelector('.neon-off[data-zone="all"]');
+      if (all) all.classList.toggle("is-off", off);
+    } else {
+      const lit = neonFx.querySelector('.neon-lit[data-zone="' + zone + '"]');
+      const dark = neonFx.querySelector('.neon-off[data-zone="' + zone + '"]');
+      if (lit) lit.classList.toggle("is-off", off);
+      if (dark) dark.classList.toggle("is-off", off);
+    }
+    neonFx.dataset.flicker = off ? zone : "";
   }
 
   function stopNeon() {
@@ -201,20 +213,20 @@
     if (!neonRunning || cover.hidden || document.hidden) return;
     const zone = Math.random() < 0.16 ? "all" : neonParts[Math.floor(Math.random() * neonParts.length)];
     const total = 150 + Math.random() * 450;
-    const steps = [
-      [true, total * 0.26],
-      [false, total * 0.18],
-      [true, total * 0.34],
-      [false, 0]
-    ];
+    const pulses = total < 260 ? 2 : (Math.random() < 0.5 ? 3 : 4);
+    const steps = [];
+    for (let p = 0; p < pulses; p++) {
+      steps.push(true, false);
+    }
+    const slice = total / steps.length;
     let i = 0;
     const tick = () => {
       if (!neonRunning) return;
-      const [off, ms] = steps[i];
+      const off = steps[i];
       setNeonOff(zone, off);
       if (off && i === 0) buzz();
       i += 1;
-      if (i < steps.length) neonStepTimer = window.setTimeout(tick, ms);
+      if (i < steps.length) neonStepTimer = window.setTimeout(tick, slice);
       else scheduleNeon();
     };
     tick();
